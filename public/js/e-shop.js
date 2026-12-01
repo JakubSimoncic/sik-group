@@ -6,6 +6,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let filterBtnShow = "Zobrazit filtry";
     let currencyTextGlobal = "Kč";
 
+    const catalogView = document.getElementById('shop-catalog-view');
+    const detailView = document.getElementById('product-detail-view');
+    const pdpBackBtn = document.getElementById('pdp-back-btn');
+    const pdpBackLabel = document.getElementById('pdp-back-label');
+    const pdpBreadcrumb = document.getElementById('pdp-breadcrumb');
+    const pdpMediaStream = document.getElementById('pdp-media-stream');
+    const pdpStockPill = document.getElementById('pdp-stock-pill');
+    const pdpSpecsBlock = document.getElementById('pdp-specs-block');
+    const pdpRelatedSection = document.getElementById('pdp-related-section');
+    const pdpRelatedTitle = document.getElementById('pdp-related-title');
+    const pdpRelatedGrid = document.getElementById('pdp-related-grid');
+
     const productGrid = document.getElementById('product-grid');
     const categoryFilterList = document.getElementById('category-filter-list');
     const stockCheckboxes = document.querySelectorAll('.stock-filter');
@@ -56,10 +68,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return '../' + clean;
     }
 
-    // Sestaví média produktu v přesném pořadí:
-    // 1. 3D model (pokud je vyplněný)
-    // 2. Hlavní náhledová fotka (product.image)
-    // 3. Další fotky z pole (product.images)
+    // Zkrátí příliš dlouhý popis na přehledný úvodní odstavec (jako na Zara / Notino)
+    function formatCompactDescription(rawDesc, activeLang) {
+        if (!rawDesc || !String(rawDesc).trim()) {
+            return activeLang === 'en'
+                ? 'Custom-built FPV drone tuned for maximum reliability and performance.'
+                : 'Zakázkově stavěný FPV dron laděný pro maximální spolehlivost a výkon.';
+        }
+        const paragraphs = String(rawDesc)
+            .split(/\n\s*\n/)
+            .map(p => p.trim())
+            .filter(Boolean);
+
+        const firstTwo = paragraphs.slice(0, 2).join('\n\n');
+        if (firstTwo.length <= 360) return firstTwo;
+        return paragraphs[0].length > 360
+            ? paragraphs[0].slice(0, 357).trim() + '...'
+            : paragraphs[0];
+    }
+
+    // Sestaví média v pořadí: 1. 3D model (je-li zadán), 2. Hlavní náhledová fotka, 3. Další fotky
     function buildProductMediaItems(product) {
         const items = [];
         const modelRaw = product.model3d || product.model || product.modelUrl || '';
@@ -76,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const seenImages = new Set();
         const mainImgSrc = resolveAssetPath(product.image || 'img/drone.png', 'img');
-        items.push({ type: 'image', src: mainImgSrc });
+        items.push({ type: 'image', src: mainImgSrc, isMainPhoto: true });
         seenImages.add(mainImgSrc);
 
         if (Array.isArray(product.images)) {
@@ -85,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (raw) {
                     const resolved = resolveAssetPath(raw, 'img');
                     if (!seenImages.has(resolved)) {
-                        items.push({ type: 'image', src: resolved });
+                        items.push({ type: 'image', src: resolved, isMainPhoto: false });
                         seenImages.add(resolved);
                     }
                 }
@@ -96,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // DYNAMICKÉ VYKRESLENÍ KATEGORIÍ DO FILTRU (VČETNĚ VOLBY "VŠECHNY")
+    // DYNAMICKÉ VYKRESLENÍ KATEGORIÍ DO FILTRU
     // ==========================================================================
     function renderCategoryFilters(shopData, activeLang) {
         if (!categoryFilterList) return;
@@ -165,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // 1. DYNAMICKÉ NAČTENÍ Z E-SHOP.JSON (S PODPOROU JAZYKŮ A MĚN)
+    // 1. DYNAMICKÉ NAČTENÍ Z E-SHOP.JSON
     // ==========================================================================
     async function fetchAllShopData() {
         try {
@@ -244,6 +272,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 productsData = shopData.products || [];
                 initShop();
+
+                // Pokud je v URL ?product=ID, otevře rovnou detail daného produktu
+                const urlParams = new URLSearchParams(window.location.search);
+                const preselectedId = urlParams.get('product');
+                if (preselectedId) {
+                    const found = productsData.find(p => String(p.id) === String(preselectedId));
+                    if (found) openProductDetail(found, false);
+                }
             }
         } catch (err) {
             console.error('Chyba při načítání e-shop JSON dat:', err);
@@ -253,6 +289,45 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     // 2. GENERÁTOR KARET PRODUKTŮ DO GRIDU
     // ==========================================================================
+    function createProductCardElement(product, activeLang) {
+        const card = document.createElement('div');
+        card.className = 'tech-card';
+        
+        const cleanPrice = parseSafeNumber(product.price, 0);
+        const cleanEurPrice = parseSafeNumber(product.eurPrice, Math.round(cleanPrice / 25));
+
+        const mainPriceToUse = getProductActivePrice(product, activeLang);
+        const secondaryPriceToUse = activeLang === 'en' ? cleanPrice : cleanEurPrice;
+        const secondaryCurrency = activeLang === 'en' ? 'CZK' : 'EUR';
+
+        card.setAttribute('data-price', mainPriceToUse);
+        card.setAttribute('data-category', (product.category || '').toLowerCase().trim());
+        card.setAttribute('data-stock', product.stock || 'skladem');
+        card.setAttribute('data-id', product.id || Date.now());
+
+        const formattedPrice = mainPriceToUse.toLocaleString('cs-CZ');
+        const formattedSecondaryPrice = secondaryPriceToUse.toLocaleString('cs-CZ');
+        const imagePath = resolveAssetPath(product.image || 'img/drone.png', 'img');
+        const tagText = product.tag || product.categoryLabel || 'FPV Spec';
+
+        card.innerHTML = `
+            <div class="tech-img-wrapper">
+                <img src="${imagePath}" alt="${product.title || 'Produkt'}" loading="lazy">
+                <div class="tech-card-overlay"><span>${activeLang === 'en' ? 'View product' : 'Zobrazit detail'}</span></div>
+            </div>
+            <div class="tech-card-meta">
+                <div class="tech-card-row">
+                    <span class="tech-spec-tag">${tagText}</span>
+                    <span class="tech-card-price">${formattedPrice} ${currencyTextGlobal} <span class="card-price-eur">/ ${formattedSecondaryPrice} ${secondaryCurrency}</span></span>
+                </div>
+                <h3 class="tech-card-title">${product.title || 'Bez názvu'}</h3>
+            </div>
+        `;
+
+        card.addEventListener('click', () => openProductDetail(product, true));
+        return card;
+    }
+
     function renderProducts(items) {
         if (!productGrid) return;
         productGrid.innerHTML = '';
@@ -265,47 +340,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         items.forEach(product => {
-            const card = document.createElement('div');
-            card.className = 'tech-card';
-            
-            const cleanPrice = parseSafeNumber(product.price, 0);
-            const cleanEurPrice = parseSafeNumber(product.eurPrice, Math.round(cleanPrice / 25));
-
-            const mainPriceToUse = getProductActivePrice(product, activeLang);
-            const secondaryPriceToUse = activeLang === 'en' ? cleanPrice : cleanEurPrice;
-            const secondaryCurrency = activeLang === 'en' ? 'CZK' : 'EUR';
-
-            card.setAttribute('data-price', mainPriceToUse);
-            card.setAttribute('data-category', (product.category || '').toLowerCase().trim());
-            card.setAttribute('data-stock', product.stock || 'skladem');
-            card.setAttribute('data-id', product.id || Date.now());
-
-            const formattedPrice = mainPriceToUse.toLocaleString('cs-CZ');
-            const formattedSecondaryPrice = secondaryPriceToUse.toLocaleString('cs-CZ');
-            const imagePath = resolveAssetPath(product.image || 'img/drone.png', 'img');
-            const tagText = product.tag || product.categoryLabel || 'FPV Spec';
-
-            card.innerHTML = `
-                <div class="tech-img-wrapper">
-                    <img src="${imagePath}" alt="${product.title || 'Produkt'}" loading="lazy">
-                    <div class="tech-card-overlay"><span>${activeLang === 'en' ? 'View specification' : 'Zobrazit specifikaci'}</span></div>
-                </div>
-                <div class="tech-card-meta">
-                    <div class="tech-card-row">
-                        <span class="tech-spec-tag">${tagText}</span>
-                        <span class="tech-card-price">${formattedPrice} ${currencyTextGlobal} <span class="card-price-eur">/ ${formattedSecondaryPrice} ${secondaryCurrency}</span></span>
-                    </div>
-                    <h3 class="tech-card-title">${product.title || 'Bez názvu'}</h3>
-                </div>
-            `;
-
-            card.addEventListener('click', () => openModal(product));
-            productGrid.appendChild(card);
+            productGrid.appendChild(createProductCardElement(product, activeLang));
         });
     }
 
     // ==========================================================================
-    // 3. INICIALIZACE CENOVÉHO FILTRU (PODLE AKTIVNÍ MĚNY)
+    // 3. INICIALIZACE CENOVÉHO FILTRU
     // ==========================================================================
     function initShop() {
         const activeLang = getActiveLang();
@@ -357,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ==========================================================================
-    // 4. BEZPEČNÁ LOGIKA FILTROVÁNÍ
+    // 4. LOGIKA FILTROVÁNÍ
     // ==========================================================================
     function updateShop() {
         if (!productGrid) return;
@@ -472,16 +512,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================================================
-    // 6. MODÁLNÍ OKNO + 3D MODEL + GALERIE NÁHLEDŮ + LIGHTBOX ZVĚTŠENÍ
+    // 6. CELOSTRÁNKOVÝ DETAIL PRODUKTU + 3D MODEL + FOTKY + DOPORUČENÉ + LIGHTBOX
     // ==========================================================================
-    const modal = document.getElementById('product-modal');
-    const modalCloseBtn = document.getElementById('modal-close-btn');
-    const modalMediaBox = document.getElementById('modal-media-box');
-    const modalStage = document.getElementById('modal-stage');
-    const modalThumbsEl = document.getElementById('modal-thumbnails');
-    const modalZoomBtn = document.getElementById('modal-zoom-btn');
-    const modalZoomLabel = document.getElementById('modal-zoom-label');
-
     const lightbox = document.getElementById('image-lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
@@ -489,51 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxNextBtn = document.getElementById('lightbox-next-btn');
     const lightboxCounter = document.getElementById('lightbox-counter');
 
-    let currentMediaItems = [];
-    let currentMediaIndex = 0;
     let currentLightboxImages = [];
     let currentLightboxIndex = 0;
-    let currentProductTitle = '';
-
-    function getScrollbarWidth() {
-        return window.innerWidth - document.documentElement.clientWidth;
-    }
-
-    function selectMediaItem(index) {
-        if (!currentMediaItems.length || !modalStage) return;
-        currentMediaIndex = (index + currentMediaItems.length) % currentMediaItems.length;
-        const activeItem = currentMediaItems[currentMediaIndex];
-
-        if (activeItem.type === '3d') {
-            if (modalMediaBox) modalMediaBox.classList.remove('is-image');
-            if (modalZoomBtn) modalZoomBtn.classList.add('hidden');
-
-            if (activeItem.isEmbed) {
-                modalStage.innerHTML = `<iframe src="${activeItem.src}" title="${currentProductTitle} 3D" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>`;
-            } else {
-                modalStage.innerHTML = `
-                    <model-viewer
-                        src="${activeItem.src}"
-                        alt="${currentProductTitle} 3D model"
-                        camera-controls
-                        auto-rotate
-                        shadow-intensity="1"
-                        touch-action="pan-y">
-                    </model-viewer>
-                `;
-            }
-        } else {
-            if (modalMediaBox) modalMediaBox.classList.add('is-image');
-            if (modalZoomBtn) modalZoomBtn.classList.remove('hidden');
-            modalStage.innerHTML = `<img id="modal-img" src="${activeItem.src}" alt="${currentProductTitle}" loading="lazy">`;
-        }
-
-        if (modalThumbsEl) {
-            modalThumbsEl.querySelectorAll('.tech-thumb-btn').forEach((btn, idx) => {
-                btn.classList.toggle('active', idx === currentMediaIndex);
-            });
-        }
-    }
 
     function updateLightboxSlide(index) {
         if (!currentLightboxImages.length || !lightboxImg) return;
@@ -547,13 +536,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function openLightbox() {
+    function openLightboxAt(imageSrc) {
         if (!lightbox || !currentLightboxImages.length) return;
-        const activeItem = currentMediaItems[currentMediaIndex];
-        if (!activeItem || activeItem.type !== 'image') return;
-
-        const foundIdx = currentLightboxImages.indexOf(activeItem.src);
-        updateLightboxSlide(foundIdx >= 0 ? foundIdx : 0);
+        const idx = currentLightboxImages.indexOf(imageSrc);
+        updateLightboxSlide(idx >= 0 ? idx : 0);
 
         const hasMultiple = currentLightboxImages.length > 1;
         if (lightboxPrevBtn) lightboxPrevBtn.classList.toggle('hidden', !hasMultiple);
@@ -567,23 +553,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!lightbox) return;
         lightbox.classList.remove('active');
         lightbox.setAttribute('aria-hidden', 'true');
-    }
-
-    if (modalMediaBox) {
-        modalMediaBox.addEventListener('click', (e) => {
-            if (e.target.closest('model-viewer') || e.target.closest('iframe')) return;
-            const activeItem = currentMediaItems[currentMediaIndex];
-            if (activeItem && activeItem.type === 'image') {
-                openLightbox();
-            }
-        });
-    }
-
-    if (modalZoomBtn) {
-        modalZoomBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openLightbox();
-        });
     }
 
     if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
@@ -606,8 +575,32 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function openModal(product) {
-        if (!modal) return;
+    function renderRelatedProducts(currentProduct, activeLang) {
+        if (!pdpRelatedSection || !pdpRelatedGrid) return;
+
+        const others = productsData.filter(p => String(p.id) !== String(currentProduct.id));
+        if (others.length === 0) {
+            pdpRelatedSection.classList.add('hidden');
+            return;
+        }
+
+        const sameCategory = others.filter(p => (p.category || '').toLowerCase() === (currentProduct.category || '').toLowerCase());
+        const diffCategory = others.filter(p => (p.category || '').toLowerCase() !== (currentProduct.category || '').toLowerCase());
+        const recommended = [...sameCategory, ...diffCategory].slice(0, 4);
+
+        pdpRelatedSection.classList.remove('hidden');
+        if (pdpRelatedTitle) {
+            pdpRelatedTitle.textContent = activeLang === 'en' ? 'You might also like' : 'Další doporučené';
+        }
+
+        pdpRelatedGrid.innerHTML = '';
+        recommended.forEach(item => {
+            pdpRelatedGrid.appendChild(createProductCardElement(item, activeLang));
+        });
+    }
+
+    function openProductDetail(product, pushHistory = true) {
+        if (!catalogView || !detailView) return;
 
         const activeLang = getActiveLang();
         const cleanPrice = parseSafeNumber(product.price, 0);
@@ -617,59 +610,74 @@ document.addEventListener('DOMContentLoaded', () => {
         const secondaryPriceToUse = activeLang === 'en' ? cleanPrice : cleanEurPrice;
         const secondaryCurrency = activeLang === 'en' ? 'CZK' : 'EUR';
 
-        currentProductTitle = product.title || 'Detail produktu';
-        if (modalZoomLabel) {
-            modalZoomLabel.textContent = activeLang === 'en' ? 'ZOOM' : 'ZVĚTŠIT';
+        const titleText = product.title || 'Detail produktu';
+        const catLabel = (product.categoryLabel || product.category || 'FPV').toUpperCase();
+
+        if (pdpBackLabel) {
+            pdpBackLabel.textContent = activeLang === 'en' ? 'Back to catalog' : 'Zpět do katalogu';
+        }
+        if (pdpBreadcrumb) {
+            pdpBreadcrumb.textContent = `E-SHOP / ${catLabel} / ${titleText}`;
+        }
+        if (pdpStockPill) {
+            pdpStockPill.textContent = activeLang === 'en' ? 'READY TO FLY' : 'K MÁNÍ';
         }
 
-        // 1. pozice = 3D model (je-li zadán), 2. pozice = hlavní náhledová fotka, další = images[]
-        currentMediaItems = buildProductMediaItems(product);
-        currentLightboxImages = currentMediaItems.filter(m => m.type === 'image').map(m => m.src);
-        currentMediaIndex = 0;
+        // Vykreslení velkých karet médií: 1. 3D model (je-li), 2. Hlavní fotka, 3+ Další fotky
+        const mediaItems = buildProductMediaItems(product);
+        currentLightboxImages = mediaItems.filter(m => m.type === 'image').map(m => m.src);
 
-        if (modalThumbsEl) {
-            modalThumbsEl.innerHTML = '';
-            if (currentMediaItems.length > 1) {
-                currentMediaItems.forEach((item, idx) => {
-                    const thumbBtn = document.createElement('button');
-                    thumbBtn.type = 'button';
-                    thumbBtn.className = 'tech-thumb-btn' + (idx === 0 ? ' active' : '');
+        if (pdpMediaStream) {
+            pdpMediaStream.innerHTML = '';
+            mediaItems.forEach((item, index) => {
+                const card = document.createElement('div');
+                const isFeatured = item.type === '3d' || item.isMainPhoto || mediaItems.length === 1;
+                card.className = 'pdp-media-card' + (isFeatured ? ' is-featured' : '') + (item.type === 'image' ? ' is-image' : '');
 
-                    if (item.type === '3d') {
-                        thumbBtn.setAttribute('aria-label', '3D model');
-                        thumbBtn.innerHTML = `<span class="thumb-3d-badge">3D<small>MODEL</small></span>`;
-                    } else {
-                        thumbBtn.setAttribute('aria-label', `${activeLang === 'en' ? 'Photo' : 'Fotka'} ${idx + 1}`);
-                        thumbBtn.innerHTML = `<img src="${item.src}" alt="${currentProductTitle}" loading="lazy">`;
-                    }
+                if (item.type === '3d') {
+                    const viewerHtml = item.isEmbed
+                        ? `<iframe src="${item.src}" title="${titleText} 3D" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>`
+                        : `<model-viewer src="${item.src}" alt="${titleText} 3D" camera-controls auto-rotate shadow-intensity="1" touch-action="pan-y"></model-viewer>`;
 
-                    thumbBtn.addEventListener('click', () => selectMediaItem(idx));
-                    modalThumbsEl.appendChild(thumbBtn);
-                });
-            }
+                    card.innerHTML = `
+                        <span class="pdp-media-badge">3D MODEL // INTERACTIVE</span>
+                        ${viewerHtml}
+                    `;
+                } else {
+                    const badgeText = item.isMainPhoto
+                        ? (activeLang === 'en' ? 'MAIN PHOTO' : 'HLAVNÍ FOTKA')
+                        : `${activeLang === 'en' ? 'DETAIL' : 'DETAIL'} 0${index + 1}`;
+                    const zoomText = activeLang === 'en' ? '⛶ ZOOM' : '⛶ ZVĚTŠIT';
+
+                    card.innerHTML = `
+                        <span class="pdp-media-badge">${badgeText}</span>
+                        <img src="${item.src}" alt="${titleText}" loading="lazy">
+                        <span class="pdp-zoom-hint">${zoomText}</span>
+                    `;
+                    card.addEventListener('click', () => openLightboxAt(item.src));
+                }
+
+                pdpMediaStream.appendChild(card);
+            });
         }
 
-        selectMediaItem(0);
-
-        document.getElementById('modal-title').textContent = currentProductTitle;
-        
-        const catLabel = (product.categoryLabel || product.category || '').toUpperCase();
         document.getElementById('modal-category').textContent = `${catLabel} //`;
-        
-        const catBadge = document.getElementById('modal-category-badge');
-        if (catBadge) catBadge.textContent = product.categoryLabel || product.category || 'Produkt';
+        document.getElementById('modal-title').textContent = titleText;
 
         const formattedPrice = mainPriceToUse.toLocaleString('cs-CZ');
         const formattedSecondaryPrice = secondaryPriceToUse.toLocaleString('cs-CZ');
         document.getElementById('modal-price').innerHTML = `${formattedPrice} ${currencyTextGlobal} <span class="price-eur">/ ${formattedSecondaryPrice} ${secondaryCurrency}</span>`;
-        
-        const descriptionToUse = (activeLang === 'en' && product.descriptionEn) ? product.descriptionEn : (product.description || 'Detailní popis připravujeme.');
-        document.getElementById('modal-description').textContent = descriptionToUse;
+
+        const rawDesc = (activeLang === 'en' && product.descriptionEn) ? product.descriptionEn : product.description;
+        document.getElementById('modal-description').textContent = formatCompactDescription(rawDesc, activeLang);
 
         const specsList = document.getElementById('modal-specs');
         specsList.innerHTML = '';
-        if (product.specs && typeof product.specs === 'object') {
-            Object.entries(product.specs).forEach(([k, v]) => {
+        const specEntries = (product.specs && typeof product.specs === 'object') ? Object.entries(product.specs) : [];
+
+        if (specEntries.length > 0) {
+            if (pdpSpecsBlock) pdpSpecsBlock.classList.remove('hidden');
+            specEntries.forEach(([k, v]) => {
                 const li = document.createElement('li');
                 li.innerHTML = `
                     <span class="spec-name">${k}</span>
@@ -678,32 +686,56 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
                 specsList.appendChild(li);
             });
+        } else if (pdpSpecsBlock) {
+            pdpSpecsBlock.classList.add('hidden');
         }
 
-        const scrollbarWidth = getScrollbarWidth();
-        document.body.style.paddingRight = `${scrollbarWidth}px`;
-        document.body.style.overflow = 'hidden';
+        renderRelatedProducts(product, activeLang);
 
-        modal.classList.add('active');
+        catalogView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+
+        if (pushHistory && product.id) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('product', product.id);
+            window.history.pushState({ productId: product.id }, '', url);
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function closeModal() {
-        if (!modal) return;
+    function closeProductDetail(pushHistory = true) {
+        if (!catalogView || !detailView) return;
         closeLightbox();
-        modal.classList.remove('active');
-        
-        setTimeout(() => {
-            document.body.style.overflow = '';
-            document.body.style.paddingRight = '';
-        }, 200);
+        detailView.classList.add('hidden');
+        catalogView.classList.remove('hidden');
+
+        if (pushHistory) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('product');
+            window.history.pushState({}, '', url);
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
+    if (pdpBackBtn) {
+        pdpBackBtn.addEventListener('click', () => closeProductDetail(true));
     }
+
+    window.addEventListener('popstate', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const prodId = urlParams.get('product');
+        if (prodId) {
+            const found = productsData.find(p => String(p.id) === String(prodId));
+            if (found) {
+                openProductDetail(found, false);
+                return;
+            }
+        }
+        closeProductDetail(false);
+    });
+
     document.addEventListener('keydown', (e) => {
         if (lightbox && lightbox.classList.contains('active')) {
             if (e.key === 'Escape') {
@@ -719,7 +751,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
         }
-        if (e.key === 'Escape' && modal && modal.classList.contains('active')) closeModal();
     });
 
     // ==========================================================================
