@@ -17,15 +17,15 @@
       },
       {
         "text": "Propagační videa",
-        "url": "propagace.html"
+        "url": "public/pages/propagace.html"
       },
       {
         "text": "Osobní akce",
-        "url": "osobni_akce.html"
+        "url": "public/pages/osobni_akce.html"
       },
       {
         "text": "Firemní akce",
-        "url": "firemni_akce.html"
+        "url": "public/pages/firemni_akce.html"
       },
       {
         "text": "E-shop",
@@ -46,15 +46,15 @@
         "links": [
           {
             "text": "Velké Eventy",
-            "url": "firemni_akce.html"
+            "url": "public/pages/firemni_akce.html"
           },
           {
             "text": "Propagační videa",
-            "url": "propagace.html"
+            "url": "public/pages/propagace.html"
           },
           {
             "text": "Osobní akce",
-            "url": "osobni_akce.html"
+            "url": "public/pages/osobni_akce.html"
           }
         ]
       },
