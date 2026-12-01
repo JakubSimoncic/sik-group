@@ -60,7 +60,10 @@
     </header>
 
 <main class="tech-shop-wrapper">
-    <div class="shop-container">
+    <!-- =====================================================================
+         1. KATALOG PRODUKTŮ
+         ===================================================================== -->
+    <div class="shop-container" id="shop-catalog-view">
         
         <div class="tech-top-bar">
             <div class="tech-title-block">
@@ -136,51 +139,58 @@
 
         </div>
     </div>
-</main>
 
-<!-- HIGH-TECH MODÁLNÍ OKNO DETAILU PRODUKTU -->
-<div class="tech-modal-overlay" id="product-modal">
-    <div class="tech-modal-card">
-        <button type="button" class="tech-modal-close" id="modal-close-btn" aria-label="Zavřít detail">✕</button>
-        <div class="tech-modal-grid">
-            <div class="tech-modal-gallery-col">
-                <div class="tech-modal-media" id="modal-media-box">
-                    <div class="tech-modal-stage" id="modal-stage">
-                        <img id="modal-img" src="../img/drone.png" alt="Detail produktu" loading="lazy">
-                    </div>
-                    <div class="tech-modal-img-badge" id="modal-category-badge"></div>
-                    <button type="button" class="tech-modal-zoom-btn" id="modal-zoom-btn" aria-label="Zvětšit obrázek">
-                        <span>⛶</span>
-                        <span id="modal-zoom-label">ZVĚTŠIT</span>
-                    </button>
-                </div>
-                <div class="tech-modal-thumbnails" id="modal-thumbnails"></div>
-            </div>
+    <!-- =====================================================================
+         2. CELOSTRÁNKOVÝ DETAIL PRODUKTU (ZARA / NOTINO EDITORIAL STYL)
+         ===================================================================== -->
+    <div class="shop-container pdp-view hidden" id="product-detail-view">
+        <div class="pdp-topbar">
+            <button type="button" class="pdp-back-btn" id="pdp-back-btn">
+                <span>←</span>
+                <span id="pdp-back-label">Zpět do katalogu</span>
+            </button>
+            <div class="pdp-breadcrumb" id="pdp-breadcrumb"></div>
+        </div>
 
-            <div class="tech-modal-content">
-                <div class="tech-modal-header">
-                    <span class="tech-modal-tag" id="modal-category"></span>
-                    <h2 class="tech-modal-title" id="modal-title"></h2>
-                    <div class="tech-modal-price" id="modal-price"></div>
-                </div>
-                
-                <p class="tech-modal-desc" id="modal-description"></p>
+        <div class="pdp-main-layout">
+            <!-- LEVÁ ČÁST: VELKÁ EDITORIAL GALERIE (3D MODEL + HLAVNÍ FOTKA + DALŠÍ FOTKY) -->
+            <div class="pdp-media-stream" id="pdp-media-stream"></div>
 
-                <div class="tech-modal-specs-block">
-                    <h4 class="tech-specs-heading" id="modal-specs-heading"></h4>
-                    <ul class="tech-specs-list" id="modal-specs"></ul>
+            <!-- PRAVÁ ČÁST: STICKY INFORMAČNÍ PANEL -->
+            <aside class="pdp-info-sticky">
+                <div class="pdp-meta-head">
+                    <span class="pdp-category-tag" id="modal-category"></span>
+                    <span class="pdp-stock-pill" id="pdp-stock-pill">SKLADEM</span>
                 </div>
 
-                <div class="tech-modal-actions">
+                <h1 class="pdp-title" id="modal-title"></h1>
+                <div class="pdp-price" id="modal-price"></div>
+
+                <p class="pdp-short-desc" id="modal-description"></p>
+
+                <div class="pdp-actions">
                     <a href="kontakt.html" class="tech-modal-btn">
                         <span id="modal-btn-text"></span>
                         <span class="btn-arrow">→</span>
                     </a>
                 </div>
-            </div>
+
+                <div class="pdp-specs-block" id="pdp-specs-block">
+                    <h4 class="tech-specs-heading" id="modal-specs-heading"></h4>
+                    <ul class="tech-specs-list" id="modal-specs"></ul>
+                </div>
+            </aside>
         </div>
+
+        <!-- SPODNÍ ČÁST: DALŠÍ DOPORUČENÉ PRODUKTY -->
+        <section class="pdp-related-section" id="pdp-related-section">
+            <div class="pdp-related-header">
+                <h2 class="pdp-related-title" id="pdp-related-title">Další doporučené</h2>
+            </div>
+            <div class="pdp-related-grid" id="pdp-related-grid"></div>
+        </section>
     </div>
-</div>
+</main>
 
 <!-- LIGHTBOX PRO ZVĚTŠENÍ FOTKY NA CELOU OBRAZOVKU -->
 <div class="tech-lightbox-overlay" id="image-lightbox" aria-hidden="true">
