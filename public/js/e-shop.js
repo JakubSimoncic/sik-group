@@ -36,114 +36,64 @@ document.addEventListener('DOMContentLoaded', () => {
         return isNaN(parsed) ? fallback : parsed;
     }
 
-    // Vrátí hlavní cenu produktu striktně podle aktivního jazyka (EN = eurPrice, CZ = price)
     function getProductActivePrice(product, lang = getActiveLang()) {
         const czk = parseSafeNumber(product.price, 0);
         const eur = parseSafeNumber(product.eurPrice, Math.round(czk / 25));
         return lang === 'en' ? eur : czk;
     }
 
-    // ==========================================================================
-    // 0. NAČTENÍ COMMON.JSON (S PODPOROU JAZYKŮ)
-    // ==========================================================================
-    async function loadCommonData() {
-        try {
-            const activeLang = getActiveLang();
-            const fileName = activeLang === 'en' ? 'common_en.json' : 'common.json';
-            const jsonPath = `../data/${fileName}`;
-
-            const resCommon = await fetch(jsonPath + '?t=' + Date.now());
-            if (!resCommon.ok) return;
-            const cData = await resCommon.json();
-
-            const logoLink = document.getElementById('header-logo-link');
-            if (logoLink) logoLink.href = '../../index.html';
-
-            if (cData.header) {
-                if (document.getElementById('label-header-email') && cData.header.labelEmail) {
-                    document.getElementById('label-header-email').textContent = cData.header.labelEmail;
-                }
-                if (document.getElementById('label-header-phone') && cData.header.labelPhone) {
-                    document.getElementById('label-header-phone').textContent = cData.header.labelPhone;
-                }
-                if (document.getElementById('label-header-socials') && cData.header.labelSocials) {
-                    document.getElementById('label-header-socials').textContent = cData.header.labelSocials;
-                }
-            }
-
-            const emailEl = document.getElementById('header-email');
-            if (emailEl && cData.header.email) {
-                emailEl.textContent = cData.header.email;
-                emailEl.href = 'mailto:' + cData.header.email;
-            }
-
-            const phoneEl = document.getElementById('header-phone');
-            if (phoneEl && cData.header.phone) {
-                phoneEl.textContent = cData.header.phone;
-                phoneEl.href = 'tel:' + cData.header.phone.replace(/\s+/g, '');
-            }
-
-            const socialsContainer = document.getElementById('header-socials');
-            if (socialsContainer && cData.header.instagram) {
-                socialsContainer.innerHTML = `
-                    <a href="${cData.header.instagram}" target="_blank">Instagram</a>
-                    <a href="${cData.header.facebook}" target="_blank">Facebook</a>
-                    <a href="${cData.header.youtube}" target="_blank">YouTube</a>
-                `;
-            }
-
-            const navList = document.getElementById('dynamic-nav-list');
-            if (navList && cData.header.navLinks) {
-                navList.innerHTML = cData.header.navLinks.map((link) => {
-                    let finalUrl = link.url;
-                    if (!finalUrl.startsWith('http') && !finalUrl.startsWith('#')) {
-                        finalUrl = '../../' + finalUrl.replace(/^(\.\.\/)+/, '');
-                    }
-                    const isActive = link.url.includes('e-shop.html') ? 'class="active"' : '';
-                    return `<li ${isActive}><a href="${finalUrl}">${link.text}</a></li>`;
-                }).join('');
-            }
-
-            const footerGrid = document.getElementById('dynamic-footer-grid');
-            if (footerGrid && cData.footer.columns) {
-                let brandHtml = `
-                    <div class="footer-brand">
-                        <h3>${cData.footer.brandTitle}</h3>
-                        <p>${cData.footer.tagline}</p>
-                    </div>
-                `;
-
-                let colsHtml = cData.footer.columns.map(col => {
-                    let linksList = col.links.map(l => {
-                        let fUrl = l.url;
-                        if (!fUrl.startsWith('http') && !fUrl.startsWith('#')) {
-                            fUrl = '../../' + fUrl.replace(/^(\.\.\/)+/, '');
-                        }
-                        return `<li><a href="${fUrl}">${l.text}</a></li>`;
-                    }).join('');
-
-                    return `
-                        <div class="footer-column">
-                            <h4>${col.title}</h4>
-                            <ul>${linksList}</ul>
-                        </div>
-                    `;
-                }).join('');
-
-                footerGrid.innerHTML = brandHtml + colsHtml;
-            }
-
-            const copyrightEl = document.getElementById('footer-copyright');
-            if (copyrightEl && cData.footer.copyright) {
-                copyrightEl.textContent = cData.footer.copyright;
-            }
-
-        } catch (err) {
-            console.error('Chyba při načítání common.json:', err);
+    function resolveAssetPath(rawPath, defaultFolder = 'img') {
+        if (!rawPath) return '../img/drone.png';
+        if (rawPath.startsWith('http://') || rawPath.startsWith('https://')) return rawPath;
+        let clean = String(rawPath)
+            .replace(/^\/?sik-group\//i, '')
+            .replace(/^(\.\.\/)+/, '')
+            .replace(/^\.?\//, '')
+            .replace(/^public\//, '');
+        if (!clean.includes('/')) {
+            clean = `${defaultFolder}/${clean}`;
         }
+        return '../' + clean;
     }
 
-    loadCommonData();
+    // Sestaví média produktu v přesném pořadí:
+    // 1. 3D model (pokud je vyplněný)
+    // 2. Hlavní náhledová fotka (product.image)
+    // 3. Další fotky z pole (product.images)
+    function buildProductMediaItems(product) {
+        const items = [];
+        const modelRaw = product.model3d || product.model || product.modelUrl || '';
+
+        if (modelRaw && String(modelRaw).trim() !== '') {
+            const trimmed = String(modelRaw).trim();
+            const isEmbed = /^https?:\/\//i.test(trimmed) && !/\.(glb|gltf)(\?.*)?$/i.test(trimmed);
+            items.push({
+                type: '3d',
+                src: isEmbed ? trimmed : resolveAssetPath(trimmed, 'models'),
+                isEmbed
+            });
+        }
+
+        const seenImages = new Set();
+        const mainImgSrc = resolveAssetPath(product.image || 'img/drone.png', 'img');
+        items.push({ type: 'image', src: mainImgSrc });
+        seenImages.add(mainImgSrc);
+
+        if (Array.isArray(product.images)) {
+            product.images.forEach(entry => {
+                const raw = typeof entry === 'string' ? entry : entry?.image;
+                if (raw) {
+                    const resolved = resolveAssetPath(raw, 'img');
+                    if (!seenImages.has(resolved)) {
+                        items.push({ type: 'image', src: resolved });
+                        seenImages.add(resolved);
+                    }
+                }
+            });
+        }
+
+        return items;
+    }
 
     // ==========================================================================
     // DYNAMICKÉ VYKRESLENÍ KATEGORIÍ DO FILTRU (VČETNĚ VOLBY "VŠECHNY")
@@ -332,14 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const formattedPrice = mainPriceToUse.toLocaleString('cs-CZ');
             const formattedSecondaryPrice = secondaryPriceToUse.toLocaleString('cs-CZ');
-            
-            let rawImg = product.image || 'img/drone.png';
-            rawImg = rawImg.replace(/^\.\//, '').replace(/^public\//, '');
-            if (!rawImg.startsWith('img/') && !rawImg.startsWith('video/')) {
-                rawImg = 'img/' + rawImg;
-            }
-            const imagePath = '../' + rawImg;
-
+            const imagePath = resolveAssetPath(product.image || 'img/drone.png', 'img');
             const tagText = product.tag || product.categoryLabel || 'FPV Spec';
 
             card.innerHTML = `
@@ -356,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
 
-            card.addEventListener('click', () => openModal(product, imagePath));
+            card.addEventListener('click', () => openModal(product));
             productGrid.appendChild(card);
         });
     }
@@ -529,16 +472,141 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================================================
-    // 6. MODÁLNÍ OKNO
+    // 6. MODÁLNÍ OKNO + 3D MODEL + GALERIE NÁHLEDŮ + LIGHTBOX ZVĚTŠENÍ
     // ==========================================================================
     const modal = document.getElementById('product-modal');
     const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalMediaBox = document.getElementById('modal-media-box');
+    const modalStage = document.getElementById('modal-stage');
+    const modalThumbsEl = document.getElementById('modal-thumbnails');
+    const modalZoomBtn = document.getElementById('modal-zoom-btn');
+    const modalZoomLabel = document.getElementById('modal-zoom-label');
+
+    const lightbox = document.getElementById('image-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+    const lightboxPrevBtn = document.getElementById('lightbox-prev-btn');
+    const lightboxNextBtn = document.getElementById('lightbox-next-btn');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+
+    let currentMediaItems = [];
+    let currentMediaIndex = 0;
+    let currentLightboxImages = [];
+    let currentLightboxIndex = 0;
+    let currentProductTitle = '';
 
     function getScrollbarWidth() {
         return window.innerWidth - document.documentElement.clientWidth;
     }
 
-    function openModal(product, resolvedImagePath) {
+    function selectMediaItem(index) {
+        if (!currentMediaItems.length || !modalStage) return;
+        currentMediaIndex = (index + currentMediaItems.length) % currentMediaItems.length;
+        const activeItem = currentMediaItems[currentMediaIndex];
+
+        if (activeItem.type === '3d') {
+            if (modalMediaBox) modalMediaBox.classList.remove('is-image');
+            if (modalZoomBtn) modalZoomBtn.classList.add('hidden');
+
+            if (activeItem.isEmbed) {
+                modalStage.innerHTML = `<iframe src="${activeItem.src}" title="${currentProductTitle} 3D" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>`;
+            } else {
+                modalStage.innerHTML = `
+                    <model-viewer
+                        src="${activeItem.src}"
+                        alt="${currentProductTitle} 3D model"
+                        camera-controls
+                        auto-rotate
+                        shadow-intensity="1"
+                        touch-action="pan-y">
+                    </model-viewer>
+                `;
+            }
+        } else {
+            if (modalMediaBox) modalMediaBox.classList.add('is-image');
+            if (modalZoomBtn) modalZoomBtn.classList.remove('hidden');
+            modalStage.innerHTML = `<img id="modal-img" src="${activeItem.src}" alt="${currentProductTitle}" loading="lazy">`;
+        }
+
+        if (modalThumbsEl) {
+            modalThumbsEl.querySelectorAll('.tech-thumb-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === currentMediaIndex);
+            });
+        }
+    }
+
+    function updateLightboxSlide(index) {
+        if (!currentLightboxImages.length || !lightboxImg) return;
+        currentLightboxIndex = (index + currentLightboxImages.length) % currentLightboxImages.length;
+        lightboxImg.src = currentLightboxImages[currentLightboxIndex];
+
+        if (lightboxCounter) {
+            lightboxCounter.textContent = currentLightboxImages.length > 1
+                ? `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`
+                : '';
+        }
+    }
+
+    function openLightbox() {
+        if (!lightbox || !currentLightboxImages.length) return;
+        const activeItem = currentMediaItems[currentMediaIndex];
+        if (!activeItem || activeItem.type !== 'image') return;
+
+        const foundIdx = currentLightboxImages.indexOf(activeItem.src);
+        updateLightboxSlide(foundIdx >= 0 ? foundIdx : 0);
+
+        const hasMultiple = currentLightboxImages.length > 1;
+        if (lightboxPrevBtn) lightboxPrevBtn.classList.toggle('hidden', !hasMultiple);
+        if (lightboxNextBtn) lightboxNextBtn.classList.toggle('hidden', !hasMultiple);
+
+        lightbox.classList.add('active');
+        lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('active');
+        lightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    if (modalMediaBox) {
+        modalMediaBox.addEventListener('click', (e) => {
+            if (e.target.closest('model-viewer') || e.target.closest('iframe')) return;
+            const activeItem = currentMediaItems[currentMediaIndex];
+            if (activeItem && activeItem.type === 'image') {
+                openLightbox();
+            }
+        });
+    }
+
+    if (modalZoomBtn) {
+        modalZoomBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLightbox();
+        });
+    }
+
+    if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+    if (lightboxImg) lightboxImg.addEventListener('click', closeLightbox);
+    if (lightboxPrevBtn) {
+        lightboxPrevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            updateLightboxSlide(currentLightboxIndex - 1);
+        });
+    }
+    if (lightboxNextBtn) {
+        lightboxNextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            updateLightboxSlide(currentLightboxIndex + 1);
+        });
+    }
+    if (lightbox) {
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+    }
+
+    function openModal(product) {
         if (!modal) return;
 
         const activeLang = getActiveLang();
@@ -549,8 +617,41 @@ document.addEventListener('DOMContentLoaded', () => {
         const secondaryPriceToUse = activeLang === 'en' ? cleanPrice : cleanEurPrice;
         const secondaryCurrency = activeLang === 'en' ? 'CZK' : 'EUR';
 
-        document.getElementById('modal-img').src = resolvedImagePath || product.image || '../img/drone.png';
-        document.getElementById('modal-title').textContent = product.title || 'Detail produktu';
+        currentProductTitle = product.title || 'Detail produktu';
+        if (modalZoomLabel) {
+            modalZoomLabel.textContent = activeLang === 'en' ? 'ZOOM' : 'ZVĚTŠIT';
+        }
+
+        // 1. pozice = 3D model (je-li zadán), 2. pozice = hlavní náhledová fotka, další = images[]
+        currentMediaItems = buildProductMediaItems(product);
+        currentLightboxImages = currentMediaItems.filter(m => m.type === 'image').map(m => m.src);
+        currentMediaIndex = 0;
+
+        if (modalThumbsEl) {
+            modalThumbsEl.innerHTML = '';
+            if (currentMediaItems.length > 1) {
+                currentMediaItems.forEach((item, idx) => {
+                    const thumbBtn = document.createElement('button');
+                    thumbBtn.type = 'button';
+                    thumbBtn.className = 'tech-thumb-btn' + (idx === 0 ? ' active' : '');
+
+                    if (item.type === '3d') {
+                        thumbBtn.setAttribute('aria-label', '3D model');
+                        thumbBtn.innerHTML = `<span class="thumb-3d-badge">3D<small>MODEL</small></span>`;
+                    } else {
+                        thumbBtn.setAttribute('aria-label', `${activeLang === 'en' ? 'Photo' : 'Fotka'} ${idx + 1}`);
+                        thumbBtn.innerHTML = `<img src="${item.src}" alt="${currentProductTitle}" loading="lazy">`;
+                    }
+
+                    thumbBtn.addEventListener('click', () => selectMediaItem(idx));
+                    modalThumbsEl.appendChild(thumbBtn);
+                });
+            }
+        }
+
+        selectMediaItem(0);
+
+        document.getElementById('modal-title').textContent = currentProductTitle;
         
         const catLabel = (product.categoryLabel || product.category || '').toUpperCase();
         document.getElementById('modal-category').textContent = `${catLabel} //`;
@@ -588,6 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function closeModal() {
         if (!modal) return;
+        closeLightbox();
         modal.classList.remove('active');
         
         setTimeout(() => {
@@ -603,6 +705,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     document.addEventListener('keydown', (e) => {
+        if (lightbox && lightbox.classList.contains('active')) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                updateLightboxSlide(currentLightboxIndex - 1);
+                return;
+            }
+            if (e.key === 'ArrowRight') {
+                updateLightboxSlide(currentLightboxIndex + 1);
+                return;
+            }
+        }
         if (e.key === 'Escape' && modal && modal.classList.contains('active')) closeModal();
     });
 
