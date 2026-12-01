@@ -12,9 +12,9 @@
     "langEnText": "EN",
     "navLinks": [
       { "text": "Home", "url": "index.html" },
-      { "text": "Propagational videos", "url": "propagtion.html" },
-      { "text": "Personal events", "url": "Personal_events.html" },
-      { "text": "Company events", "url": "Company_events.html" },
+      { "text": "Propagational videos", "url": "public/pages/propagace.html" },
+      { "text": "Personal events", "url": "public/pages/osobni_akce.html" },
+      { "text": "Company events", "url": "public/pages/firemni_akce.html" },
       { "text": "E-shop", "url": "public/pages/e-shop.html" },
       { "text": "Our Team", "url": "public/pages/kontakt.html#tym" }
     ]
@@ -26,9 +26,9 @@
       {
         "title": "Specializations",
         "links": [
-          { "text": "Open air events", "url": "firemni_akce.html" },
-          { "text": "Propagational videos", "url": "propagace.html" },
-          { "text": "Personal events / Public events", "url": "osobni_akce.html" }
+          { "text": "Open air events", "url": "public/pages/firemni_akce.html" },
+          { "text": "Propagational videos", "url": "public/pages/propagace.html" },
+          { "text": "Personal events / Public events", "url": "public/pages/osobni_akce.html" }
         ]
       },
       {
