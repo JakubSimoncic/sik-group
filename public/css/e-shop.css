@@ -17,7 +17,7 @@
 }
 
 /* ==========================================================================
-   TOP BAR (ZÁHLAVIE)
+   TOP BAR (ZÁHLAVÍ)
    ========================================================================== */
 .tech-top-bar {
   display: flex;
@@ -468,7 +468,7 @@
 }
 
 /* ==========================================================================
-   HIGH-TECH MODÁLNÍ OKNO
+   HIGH-TECH MODÁLNÍ OKNO + GALERIE + 3D MODEL + LIGHTBOX
    ========================================================================== */
 .tech-modal-overlay {
   position: fixed;
@@ -476,7 +476,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.88);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   z-index: 1000;
@@ -500,9 +500,9 @@
   border: 1px solid #1a1a1a;
   border-top: 2px solid #00D1C7;
   border-radius: 8px;
-  max-width: 920px;
+  max-width: 1140px;
   width: 100%;
-  max-height: 90vh;
+  max-height: 92vh;
   overflow-y: auto;
   padding: 44px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
@@ -534,31 +534,67 @@
 
 .tech-modal-grid {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: 1.15fr 1fr;
   gap: 44px;
   align-items: start;
 }
 
-.tech-modal-media {
-  position: relative;
-  background: #000000;
-  border: 1px solid #141414;
-  border-radius: 6px;
-  overflow: hidden;
-  aspect-ratio: 1 / 1;
+.tech-modal-gallery-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.tech-modal-media img {
+.tech-modal-media {
+  position: relative;
+  background: radial-gradient(circle at center, #0e1314 0%, #030303 100%);
+  border: 1px solid #181818;
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tech-modal-media.is-image {
+  cursor: zoom-in;
+}
+
+.tech-modal-stage {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tech-modal-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 16px;
+  box-sizing: border-box;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.tech-modal-media.is-image:hover .tech-modal-stage img {
+  transform: scale(1.03);
+}
+
+.tech-modal-stage model-viewer,
+.tech-modal-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
 }
 
 .tech-modal-img-badge {
   position: absolute;
   top: 14px;
   left: 14px;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(0, 0, 0, 0.78);
   border: 1px solid rgba(0, 209, 199, 0.3);
   color: #00D1C7;
   font-size: 0.7rem;
@@ -567,8 +603,213 @@
   text-transform: uppercase;
   padding: 4px 10px;
   border-radius: 3px;
+  pointer-events: none;
+  z-index: 3;
 }
 
+.tech-modal-zoom-btn {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  background: rgba(0, 0, 0, 0.82);
+  border: 1px solid rgba(0, 209, 199, 0.4);
+  color: #00D1C7;
+  font-size: 0.72rem;
+  font-family: monospace;
+  letter-spacing: 0.8px;
+  padding: 7px 12px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: zoom-in;
+  z-index: 3;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.tech-modal-zoom-btn.hidden {
+  display: none;
+}
+
+.tech-modal-media.is-image:hover .tech-modal-zoom-btn,
+.tech-modal-zoom-btn:hover {
+  background: #00D1C7;
+  color: #000000;
+  border-color: #00D1C7;
+}
+
+/* Náhledové dlaždice pod hlavním oknem (jako na běžném e-shopu) */
+.tech-modal-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+}
+
+.tech-modal-thumbnails:empty {
+  display: none;
+}
+
+.tech-thumb-btn {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  background: #0b0b0b;
+  border: 1px solid #222222;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tech-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tech-thumb-btn .thumb-3d-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #00D1C7;
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+}
+
+.tech-thumb-btn .thumb-3d-badge small {
+  font-size: 0.62rem;
+  color: #888888;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.tech-thumb-btn:hover {
+  opacity: 0.95;
+  border-color: #555555;
+}
+
+.tech-thumb-btn.active {
+  opacity: 1;
+  border: 2px solid #00D1C7;
+  box-shadow: 0 0 14px rgba(0, 209, 199, 0.28);
+}
+
+/* Lightbox pro zvětšení fotky přes celou obrazovku */
+.tech-lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.tech-lightbox-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tech-lightbox-overlay img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border: 1px solid #222222;
+  border-radius: 6px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.95);
+  cursor: zoom-out;
+}
+
+.tech-lightbox-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.9);
+  border: 1px solid #333333;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.tech-lightbox-close:hover {
+  border-color: #00D1C7;
+  color: #00D1C7;
+}
+
+.tech-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.9);
+  border: 1px solid #2a2a2a;
+  color: #ffffff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.tech-lightbox-nav.prev { left: 24px; }
+.tech-lightbox-nav.next { right: 24px; }
+
+.tech-lightbox-nav:hover {
+  border-color: #00D1C7;
+  color: #00D1C7;
+  background: #000000;
+}
+
+.tech-lightbox-nav.hidden {
+  display: none;
+}
+
+.tech-lightbox-counter {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #00D1C7;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid #1f1f1f;
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+
+.tech-lightbox-counter:empty {
+  display: none;
+}
+
+/* Textová část modálního okna */
 .tech-modal-tag {
   font-size: 0.75rem;
   color: #00D1C7;
@@ -609,6 +850,7 @@
   line-height: 1.7;
   margin-bottom: 28px;
   font-weight: 400;
+  white-space: pre-line;
 }
 
 .tech-specs-heading {
@@ -657,6 +899,7 @@
   font-weight: 700;
   font-family: monospace;
   letter-spacing: 0.5px;
+  text-align: right;
 }
 
 .tech-modal-btn {
@@ -812,4 +1055,21 @@
   .tech-grid {
     grid-template-columns: 1fr;
   }
+
+  .tech-modal-thumbnails {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .tech-lightbox-overlay {
+    padding: 16px;
+  }
+
+  .tech-lightbox-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 1.3rem;
+  }
+
+  .tech-lightbox-nav.prev { left: 10px; }
+  .tech-lightbox-nav.next { right: 10px; }
 }
