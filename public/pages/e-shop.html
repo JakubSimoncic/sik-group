@@ -11,6 +11,9 @@
     
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/e-shop.css">
+
+    <!-- Podpora pro interaktivní 3D modely (.glb / .gltf) -->
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body>
     <header>
@@ -140,10 +143,20 @@
     <div class="tech-modal-card">
         <button type="button" class="tech-modal-close" id="modal-close-btn" aria-label="Zavřít detail">✕</button>
         <div class="tech-modal-grid">
-            <div class="tech-modal-media">
-                <img id="modal-img" src="../img/drone.png" alt="Detail produktu" loading="lazy">
-                <div class="tech-modal-img-badge" id="modal-category-badge"></div>
+            <div class="tech-modal-gallery-col">
+                <div class="tech-modal-media" id="modal-media-box">
+                    <div class="tech-modal-stage" id="modal-stage">
+                        <img id="modal-img" src="../img/drone.png" alt="Detail produktu" loading="lazy">
+                    </div>
+                    <div class="tech-modal-img-badge" id="modal-category-badge"></div>
+                    <button type="button" class="tech-modal-zoom-btn" id="modal-zoom-btn" aria-label="Zvětšit obrázek">
+                        <span>⛶</span>
+                        <span id="modal-zoom-label">ZVĚTŠIT</span>
+                    </button>
+                </div>
+                <div class="tech-modal-thumbnails" id="modal-thumbnails"></div>
             </div>
+
             <div class="tech-modal-content">
                 <div class="tech-modal-header">
                     <span class="tech-modal-tag" id="modal-category"></span>
@@ -167,6 +180,15 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- LIGHTBOX PRO ZVĚTŠENÍ FOTKY NA CELOU OBRAZOVKU -->
+<div class="tech-lightbox-overlay" id="image-lightbox" aria-hidden="true">
+    <button type="button" class="tech-lightbox-close" id="lightbox-close-btn" aria-label="Zavřít zvětšení">✕</button>
+    <button type="button" class="tech-lightbox-nav prev" id="lightbox-prev-btn" aria-label="Předchozí obrázek">‹</button>
+    <img id="lightbox-img" src="" alt="Zvětšený náhled produktu">
+    <button type="button" class="tech-lightbox-nav next" id="lightbox-next-btn" aria-label="Další obrázek">›</button>
+    <div class="tech-lightbox-counter" id="lightbox-counter"></div>
 </div>
 
 <main class="main-footer">
