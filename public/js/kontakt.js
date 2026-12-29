@@ -106,6 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 initFaqAccordion();
             }
 
+            const anchor = document.getElementById(window.location.hash.slice(1));
+            if (anchor) anchor.scrollIntoView();
+
         } catch (err) {
             console.error('Chyba při načítání kontakt dat:', err);
         }
