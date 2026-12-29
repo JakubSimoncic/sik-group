@@ -178,6 +178,7 @@ function unlockCms(displayName, isOwner, token) {
     }
 
     showScreen('cms');
+    switchView('view-dashboard');
 
     if (!cmsInitialized) {
         cmsInitialized = true;
@@ -320,7 +321,7 @@ document.getElementById('cms-login-form').addEventListener('submit', async (e) =
     btn.disabled = false;
     btn.textContent = 'Přihlásit se';
     document.getElementById('cms-login-form').reset();
-    unlockCms(displayName, false, decryptedToken);
+    unlockCms(displayName, userRecord.canManage === true, decryptedToken);
 });
 
 // 3. NASTAVENÍ / RESET HESLA POMOCÍ RESETOVACÍHO PINU
@@ -410,7 +411,7 @@ document.getElementById('cms-reset-form').addEventListener('submit', async (e) =
         return;
     }
     document.getElementById('cms-reset-form').reset();
-    unlockCms(displayName, false, decryptedToken);
+    unlockCms(displayName, userRecord.canManage === true, decryptedToken);
 });
 
 async function bootCmsAuth() {
@@ -457,6 +458,9 @@ async function openUsersManager() {
 }
 
 async function loadAndRenderUsers() {
+    const isAdmin = sessionStorage.getItem('sik_cms_display') === 'admin';
+    document.getElementById('owner-recovery-box').style.display = isAdmin ? 'flex' : 'none';
+
     const container = document.getElementById('users-list');
     container.innerHTML = '<p style="color: var(--text-muted);">Načítám přístupy a resetovací PINy...</p>';
 
@@ -464,7 +468,7 @@ async function loadAndRenderUsers() {
     const token = sessionStorage.getItem('sik_cms_token');
 
     const ownerPinDisplay = document.getElementById('owner-recovery-pin-display');
-    if (ownerPinDisplay && cmsAccessStore.owner && cmsAccessStore.owner.encryptedRecoveryPin && token) {
+    if (isAdmin && ownerPinDisplay && cmsAccessStore.owner && cmsAccessStore.owner.encryptedRecoveryPin && token) {
         const decryptedOwnerPin = await decryptSecret(cmsAccessStore.owner.encryptedRecoveryPin, token);
         ownerPinDisplay.textContent = decryptedOwnerPin || '—';
     }
@@ -487,7 +491,7 @@ async function loadAndRenderUsers() {
             <div class="item-info">
                 <div class="item-thumb">👤</div>
                 <div class="item-details">
-                    <h4>${escapeHtml(label)} <span style="color: var(--text-muted); font-weight: 500; font-size: 0.85rem;">(login: ${escapeHtml(loginName)})</span></h4>
+                    <h4>${escapeHtml(label)}${user.canManage ? ' [SPRÁVCE]' : ''} <span style="color: var(--text-muted); font-weight: 500; font-size: 0.85rem;">(login: ${escapeHtml(loginName)})</span></h4>
                     <p>${hasPasswordSet ? '✓ Vlastní heslo nastaveno' : '⏳ Čeká na první nastavení hesla pomocí PINu'}</p>
                 </div>
             </div>
@@ -541,6 +545,7 @@ document.getElementById('add-user-form').addEventListener('submit', async (e) =>
     cmsAccessStore.users.push({
         id: String(Date.now()),
         loginHash,
+        canManage: document.getElementById('new-user-manager').checked,
         encryptedLabel: await encryptSecret(labelInput, token),
         encryptedLoginName: await encryptSecret(loginInput, token),
         encryptedResetPin: await encryptSecret(resetPin, token),
