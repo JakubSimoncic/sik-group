@@ -13,6 +13,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok) return;
             const data = await res.json();
 
+            const heading = document.querySelector('.gdpr-header h1');
+            if (heading && data.title) {
+                const words = data.title.split(' ');
+                const accent = words.splice(words.length > 2 ? -2 : -1).join(' ');
+                heading.innerHTML = `${words.join(' ')} <span>${accent}</span>`;
+            }
+
             const container = document.getElementById('gdpr-container');
             if (!container || !data.sections || !Array.isArray(data.sections)) return;
 
