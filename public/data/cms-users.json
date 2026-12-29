@@ -1,4 +1,9 @@
 {
-  "owner": null,
+  "owner": {
+    "loginHash": "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
+    "encryptedTokenByPassword": "GlpRhjHgShmF1IesIBebl0cDv+S/87h4yM8TXgAkcuxi6Xy1d0InWrdn+pSq5gIA+JYRneU+SUo27IBBALzfl/nqZQ4+TtSna8+wFF+NXpVdhILakAKCtsbyF9+qrtDfURSoLN8+Wz46B0ouJlr5mt0br6j/VuWopCyHRJ5mvvn06voXfn2I53M=",
+    "encryptedTokenByRecovery": "ONSPO2cQCIX+UaShCxHziPOoQIN33xZUXNSCY8mx90fjp6Qkq55GntwIFFpZ7GTPSxTh0LZzYAxDanveDdDCos7Et36koPF5WR7YDv8WO3cr/v1dLCIPisRo88I/I3i0J5cUVy5Xg5oyw2pjU9ODVvv7JO7wLxVbCr/kmb5vmbrCOJaYnpVvVks=",
+    "encryptedRecoveryPin": "Sma6pbvJOraPQYb/4KlpjxuTyW9JHpGREG+k66uNo2HGpsRv/sZLFEi0SG8QPvSUTLTIaIjPBxrCM+ZOJUC04MqiNqY="
+  },
   "users": []
 }
