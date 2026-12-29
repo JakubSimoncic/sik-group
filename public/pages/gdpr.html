@@ -17,7 +17,7 @@
             <div id="nav-wrapper">
                 <nav id="main-nav" class="global-container">
                     <div class="logo">
-                        <a href="../../index.html">
+                        <a href="../../index.html" id="header-logo-link">
                             <img src="../img/logo.svg" alt="SIK-GROUP" width="160" height="40" decoding="async">
                         </a>
                     </div>
@@ -36,30 +36,19 @@
                 <div class="nav-drop-panel" id="nav-panel">
                     <div class="panel-grid">
                         <div class="panel-main">
-                            <ul class="nav-list">
-                                <li><a href="../../index.html">Domů</a></li>
-                                <li><a href="propagace.html">Propagační videa</a></li>
-                                <li><a href="osobni_akce.html">Osobní akce</a></li>
-                                <li><a href="firemni_akce.html">Firemní akce</a></li>
-                                <li><a href="e-shop.html">E-shop</a></li>
-                                <li><a href="kontakt.html#tym">Náš tým</a></li>
-                            </ul>
+                            <ul class="nav-list" id="dynamic-nav-list"></ul>
                         </div>
                         
                         <div class="panel-side">
                             <div class="side-block">
-                                <span>Email</span>
-                                <a href="mailto:info@sik-group.cz" class="side-email">info@sik-group.cz</a>
-                                <span>Telefon</span>
-                                <a href="tel:732520715" class="side-phone">732 520 715</a>
+                                <span id="label-header-email">Email</span>
+                                <a href="mailto:info@sik-group.cz" id="header-email" class="side-email">info@sik-group.cz</a>
+                                <span id="label-header-phone">Telefon</span>
+                                <a href="tel:732520715" id="header-phone" class="side-phone">732 520 715</a>
                             </div>
                             <div class="side-block">
-                                <span>Sociální sítě</span>
-                                <div class="side-socials">
-                                    <a href="https://www.instagram.com/group_sik/" target="_blank">Instagram</a>
-                                    <a href="#" target="_blank">Facebook</a>
-                                    <a href="https://www.youtube.com/@Group_SIK_Czech" target="_blank">YouTube</a>
-                                </div>
+                                <span id="label-header-socials">Sociální sítě</span>
+                                <div class="side-socials" id="header-socials"></div>
                             </div>
                         </div>
                     </div>
@@ -81,38 +70,9 @@
 
         <footer class="main-footer">
             <div class="global-container">
-                <div class="footer-grid">
-                    <div class="footer-brand">
-                        <h3>sik-group.cz</h3>
-                        <p>Filming without limits</p>
-                    </div>
-                    <div class="footer-column">
-                        <h4>Zaměření</h4>
-                        <ul>
-                            <li><a href="firemni_akce.html">Velké Eventy</a></li>
-                            <li><a href="propagace.html">Propagační videa</a></li>
-                            <li><a href="osobni_akce.html">Osobní akce</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-column">
-                        <h4>O Nás</h4>
-                        <ul>
-                            <li><a href="kontakt.html#kontakt">Kontakt</a></li>
-                            <li><a href="kontakt.html#tym">Náš tým</a></li>
-                            <li><a href="gdpr.html">GDPR</a></li>
-                        </ul>
-                    </div>
-                    <div class="footer-column">
-                        <h4>Sociální sítě</h4>
-                        <ul>
-                            <li><a href="https://www.instagram.com/group_sik/" target="_blank">Instagram</a></li>
-                            <li><a href="#" target="_blank">Facebook</a></li>
-                            <li><a href="https://www.youtube.com/@Group_SIK_Czech" target="_blank">YouTube</a></li>
-                        </ul>
-                    </div>
-                </div>
+                <div class="footer-grid" id="dynamic-footer-grid"></div>
                 <div class="footer-bottom">
-                    <p>&copy; 2026 SIK-GROUP. Všechna práva vyhrazena.</p>
+                    <p id="footer-copyright">&copy; 2026 SIK-GROUP. Všechna práva vyhrazena.</p>
                 </div>
             </div>
         </footer>
