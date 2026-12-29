@@ -5,5 +5,16 @@
     "encryptedTokenByRecovery": "ONSPO2cQCIX+UaShCxHziPOoQIN33xZUXNSCY8mx90fjp6Qkq55GntwIFFpZ7GTPSxTh0LZzYAxDanveDdDCos7Et36koPF5WR7YDv8WO3cr/v1dLCIPisRo88I/I3i0J5cUVy5Xg5oyw2pjU9ODVvv7JO7wLxVbCr/kmb5vmbrCOJaYnpVvVks=",
     "encryptedRecoveryPin": "Sma6pbvJOraPQYb/4KlpjxuTyW9JHpGREG+k66uNo2HGpsRv/sZLFEi0SG8QPvSUTLTIaIjPBxrCM+ZOJUC04MqiNqY="
   },
-  "users": []
+  "users": [
+    {
+      "id": "1798576232990",
+      "loginHash": "4e7914b0df8068b79cdc10d387f294c12a245d3982ab6fb8ae57c19e62713e41",
+      "canManage": true,
+      "encryptedLabel": "ZBibCjdFJ+nfUKUXRnCDkduXksHn5XiYEeI5hvJhEaDaczPZVX4hj1lPiNb7N4+O8lJ65tM=",
+      "encryptedLoginName": "IbYEfc4YuKHNlUu4Y/4fiVBQOa1o+OqxO4MlJjTaHDlrbhat43wIrctH3/f2sZHC",
+      "encryptedResetPin": "kSx5XaCtk+hWiTzm2Y2POniwpcwL+4mO3HBjdI5EULenAT17Vt/vEBV4jtqy34KMIsiskZOSjZNNb66SNVSiD+wD7tU=",
+      "encryptedTokenByResetPin": "FUAMjjf+AAls4w/sMKTHPNdJ6k/tDI6hvl0uuWEzFgdN+ONGI+PHlwu2iRHCkzwoOY0wnYJKyQTbh0yoWTnOmPUOaANO+nWQoag1T9GWRBlvRwHX0J9uhIQdgJ7Fd2e2Rf9qUo1qxPP0kOkn53/zs/uxtdVwzuAaemFl6vnUGRZS7qeLG6mFYzo=",
+      "encryptedTokenByPassword": null
+    }
+  ]
 }
