@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const browserLang = (navigator.language || navigator.userLanguage || 'cs').toLowerCase();
-    const isCzechOrSlovak = browserLang.startsWith('cs') || browserLang.startsWith('sk');
+    const browserLang = (localStorage.getItem('sik_web_lang') || navigator.language || navigator.userLanguage || 'cs').toLowerCase();
+    const isCzechOrSlovak = browserLang.startsWith('cs') || browserLang.startsWith('cz') || browserLang.startsWith('sk');
 
     const titleEl = document.getElementById('err-title');
     const btnHomeEl = document.getElementById('err-btn-home');
