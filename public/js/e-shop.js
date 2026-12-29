@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         card.setAttribute('data-price', mainPriceToUse);
         card.setAttribute('data-category', (product.category || '').toLowerCase().trim());
-        card.setAttribute('data-stock', product.stock || 'skladem');
+        card.setAttribute('data-stock', product.stock === 'in stock' ? 'skladem' : (product.stock || 'skladem'));
         card.setAttribute('data-id', product.id || Date.now());
 
         const formattedPrice = mainPriceToUse.toLocaleString('cs-CZ');
