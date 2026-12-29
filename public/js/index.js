@@ -3,6 +3,7 @@ const makeWebhookUrl = "https://hook.eu1.make.com/kk5lv67txlhlqo1w2wsmftvuxyk62i
 document.addEventListener('DOMContentLoaded', () => {
     
     const activeLang = localStorage.getItem('sik_web_lang') || 'cz';
+    let dateUnselectedText = activeLang === 'en' ? 'No date selected' : 'Žádné datum nebylo vybráno';
 
     // ==========================================================================
     // 1. DYNAMICKÉ NAČTENÍ Z index.json / index_en.json
@@ -124,6 +125,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = document.getElementById('form-submit-btn');
             if (submitBtn && data.formSubmitBtn) submitBtn.textContent = data.formSubmitBtn;
 
+            if (data.dateUnselectedText) dateUnselectedText = data.dateUnselectedText;
+            const presenter = document.getElementById('selected-date-presenter');
+            if (presenter && presenter.classList.contains('date-unselected')) presenter.textContent = dateUnselectedText;
+
+            const anchor = document.getElementById(window.location.hash.slice(1));
+            if (anchor) anchor.scrollIntoView();
+
         } catch (err) {
             console.error('Chyba při načítání index dat:', err);
         }
@@ -233,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!datePresenter) return;
             
             if (!selectedStartDate) {
-                datePresenter.textContent = "";
+                datePresenter.textContent = dateUnselectedText;
                 datePresenter.className = "date-unselected";
             } else if (selectedStartDate && !selectedEndDate) {
                 const dayName = daysOfWeek[selectedStartDate.getDay()];
@@ -709,9 +717,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     btn.style.color = '#080808'; 
                 }
 
+                const esc = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const summaryHtml = activeLang === 'en'
-                    ? `<div><span>Date & Time:</span> ${kompletniTermin}</div><div><span>Name:</span> ${jmeno}</div><div><span>E-mail:</span> ${email}</div>`
-                    : `<div><span>Termín:</span> ${kompletniTermin}</div><div><span>Jméno:</span> ${jmeno}</div><div><span>E-mail:</span> ${email}</div>`;
+                    ? `<div><span>Date & Time:</span> ${kompletniTermin}</div><div><span>Name:</span> ${esc(jmeno)}</div><div><span>E-mail:</span> ${esc(email)}</div>`
+                    : `<div><span>Termín:</span> ${kompletniTermin}</div><div><span>Jméno:</span> ${esc(jmeno)}</div><div><span>E-mail:</span> ${esc(email)}</div>`;
 
                 showBookingModal({
                     isError: false,
