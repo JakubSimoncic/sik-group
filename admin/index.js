@@ -42,7 +42,7 @@ async function deriveAesKey(secret, saltBytes) {
         {
             name: 'PBKDF2',
             salt: saltBytes,
-            iterations: 100000,
+            iterations: 600000,
             hash: 'SHA-256'
         },
         baseKey,
@@ -86,20 +86,42 @@ async function decryptSecret(base64Payload, secret) {
 }
 
 function generateResetPin() {
-    const array = new Uint32Array(1);
-    crypto.getRandomValues(array);
-    const num = String(array[0] % 1000000).padStart(6, '0');
-    return `${num.slice(0, 3)}-${num.slice(3)}`;
+    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = crypto.getRandomValues(new Uint8Array(20));
+    const code = Array.from(bytes, b => alphabet[b % alphabet.length]).join('');
+    return code.match(/.{4}/g).join('-');
 }
 
 // ==========================================================================
 // NAČTENÍ ÚLOŽIŠTĚ PŘÍSTUPŮ Z REPOZITÁŘE
 // ==========================================================================
+async function fetchRepoJson(filePath) {
+    const { owner, repo, branch } = GITHUB_CONFIG;
+    const token = sessionStorage.getItem('sik_cms_token');
+
+    if (token) {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}`, {
+            cache: 'no-store',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/vnd.github.raw+json'
+            }
+        });
+        if (!res.ok) throw new Error(`HTTP chyba ${res.status}`);
+        return res.json();
+    }
+
+    const res = await fetch(`../${filePath}?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`HTTP chyba ${res.status}`);
+    return res.json();
+}
+
 async function fetchAccessStore() {
     try {
-        const res = await fetch(`../${USERS_DATA_FILE}?t=${Date.now()}`);
-        if (!res.ok) return { owner: null, users: [] };
-        const data = await res.json();
+        const data = await fetchRepoJson(USERS_DATA_FILE).catch(async () => {
+            const res = await fetch(`../${USERS_DATA_FILE}?t=${Date.now()}`);
+            return res.json();
+        });
         return {
             owner: data.owner || null,
             users: Array.isArray(data.users) ? data.users : []
@@ -225,7 +247,7 @@ document.getElementById('cms-setup-form').addEventListener('submit', async (e) =
     sessionStorage.setItem('sik_cms_token', token);
     sessionStorage.setItem('sik_cms_display', 'admin');
 
-    await commitFileToGithub(
+    const saved = await commitFileToGithub(
         USERS_DATA_FILE,
         cmsAccessStore,
         'CMS: Inicializace účtu majitele (admin)'
@@ -233,6 +255,10 @@ document.getElementById('cms-setup-form').addEventListener('submit', async (e) =
 
     btn.disabled = false;
     btn.textContent = 'Uložit a aktivovat CMS';
+    if (!saved) {
+        errorEl.textContent = 'Uložení na GitHub selhalo. Zkuste to znovu.';
+        return;
+    }
     unlockCms('admin', true, token);
 });
 
@@ -305,7 +331,7 @@ document.getElementById('cms-reset-form').addEventListener('submit', async (e) =
     errorEl.textContent = '';
 
     const loginInput = document.getElementById('reset-username').value.trim().toLowerCase();
-    const pinInput = document.getElementById('reset-pin').value.trim();
+    const pinInput = document.getElementById('reset-pin').value.trim().toUpperCase();
     const newPassword = document.getElementById('reset-new-password').value;
 
     btn.disabled = true;
@@ -331,7 +357,7 @@ document.getElementById('cms-reset-form').addEventListener('submit', async (e) =
         sessionStorage.setItem('sik_cms_token', decryptedToken);
         sessionStorage.setItem('sik_cms_display', 'admin');
 
-        await commitFileToGithub(
+        const saved = await commitFileToGithub(
             USERS_DATA_FILE,
             cmsAccessStore,
             'CMS: Obnoveno heslo majitele (admin)'
@@ -339,6 +365,10 @@ document.getElementById('cms-reset-form').addEventListener('submit', async (e) =
 
         btn.disabled = false;
         btn.textContent = 'Nastavit nové heslo a přihlásit';
+        if (!saved) {
+            errorEl.textContent = 'Uložení na GitHub selhalo. Zkuste to znovu.';
+            return;
+        }
         document.getElementById('cms-reset-form').reset();
         unlockCms('admin', true, decryptedToken);
         return;
@@ -367,7 +397,7 @@ document.getElementById('cms-reset-form').addEventListener('submit', async (e) =
     sessionStorage.setItem('sik_cms_token', decryptedToken);
     sessionStorage.setItem('sik_cms_display', displayName);
 
-    await commitFileToGithub(
+    const saved = await commitFileToGithub(
         USERS_DATA_FILE,
         cmsAccessStore,
         `CMS: Uživatel (${displayName}) si nastavil nové heslo`
@@ -375,6 +405,10 @@ document.getElementById('cms-reset-form').addEventListener('submit', async (e) =
 
     btn.disabled = false;
     btn.textContent = 'Nastavit nové heslo a přihlásit';
+    if (!saved) {
+        errorEl.textContent = 'Uložení na GitHub selhalo. Zkuste to znovu.';
+        return;
+    }
     document.getElementById('cms-reset-form').reset();
     unlockCms(displayName, false, decryptedToken);
 });
@@ -1028,15 +1062,12 @@ document.getElementById('add-category-form').addEventListener('submit', async (e
     await commitFileToGithub(primaryFile, fullShopData, `CMS: Přidána kategorie "${label}" (${itemLang.toUpperCase()})`);
 
     try {
-        const secRes = await fetch(`../${secondaryFile}?t=${Date.now()}`);
-        if (secRes.ok) {
-            const secData = await secRes.json();
-            const secCats = getNormalizedCategories(secData);
-            if (!secCats.some(c => c.id === id)) {
-                secCats.push({ id, label });
-                secData.categories = secCats;
-                await commitFileToGithub(secondaryFile, secData, `CMS: Synchronizována kategorie "${label}"`);
-            }
+        const secData = await fetchRepoJson(secondaryFile);
+        const secCats = getNormalizedCategories(secData);
+        if (!secCats.some(c => c.id === id)) {
+            secCats.push({ id, label });
+            secData.categories = secCats;
+            await commitFileToGithub(secondaryFile, secData, `CMS: Synchronizována kategorie "${label}"`);
         }
     } catch {
         // Ignorujeme pokud druhý soubor neexistuje
@@ -1070,13 +1101,9 @@ async function deleteCategory(catId) {
     await commitFileToGithub(primaryFile, fullShopData, `CMS: Smazána kategorie "${cat.label}" (${itemLang.toUpperCase()})`);
 
     try {
-        const secRes = await fetch(`../${secondaryFile}?t=${Date.now()}`);
-        if (secRes.ok) {
-            const secData = await secRes.json();
-            const secCats = getNormalizedCategories(secData).filter(c => c.id !== catId);
-            secData.categories = secCats;
-            await commitFileToGithub(secondaryFile, secData, `CMS: Odstraněna kategorie "${cat.label}"`);
-        }
+        const secData = await fetchRepoJson(secondaryFile);
+        secData.categories = getNormalizedCategories(secData).filter(c => c.id !== catId);
+        await commitFileToGithub(secondaryFile, secData, `CMS: Odstraněna kategorie "${cat.label}"`);
     } catch {
         // Ignorujeme pokud druhý soubor neexistuje
     }
@@ -1099,9 +1126,7 @@ async function openSection(id) {
     if (item.type === 'products') {
         try {
             log(`Načítám e-shop data z: ${targetUrl}`);
-            const prodRes = await fetch(targetUrl + '?t=' + Date.now());
-            if (!prodRes.ok) throw new Error(`HTTP chyba ${prodRes.status}`);
-            fullShopData = await prodRes.json();
+            fullShopData = await fetchRepoJson(dataFile);
             
             if (Array.isArray(fullShopData)) {
                 productsData = fullShopData;
@@ -1150,10 +1175,7 @@ async function openSection(id) {
 
         try {
             log(`Načítám data stránky z: ${targetUrl}`);
-            const res = await fetch(targetUrl + '?t=' + Date.now());
-            if (!res.ok) throw new Error(`HTTP chyba ${res.status}`);
-            
-            currentLoadedPageData = await res.json();
+            currentLoadedPageData = await fetchRepoJson(dataFile);
 
             dynamicFields.innerHTML = '';
             dynamicFields.dataset.dataFile = dataFile;
@@ -1188,9 +1210,8 @@ function renderProductsList() {
         const card = document.createElement('div');
         card.className = 'item-card';
 
-        let rawImg = p.image || 'img/drone.png';
-        rawImg = rawImg.replace(/^\.\//, '').replace(/^public\//, '');
-        const imgPath = '../public/' + rawImg;
+        const rawImg = p.image || 'img/drone.png';
+        const imgPath = resolveCmsPreviewUrl(rawImg);
         const isVideo = /\.(mp4|webm|mov)$/i.test(rawImg);
 
         const formattedPrice = p.price ? p.price.toLocaleString('cs-CZ') : 0;
@@ -1227,8 +1248,8 @@ function addSpecRow(key = '', val = '') {
     const row = document.createElement('div');
     row.className = 'spec-item-row';
     row.innerHTML = `
-        <input type="text" class="spec-key" placeholder="Parametr" value="${key}" style="flex: 1;">
-        <input type="text" class="spec-val" placeholder="Hodnota" value="${val}" style="flex: 1;">
+        <input type="text" class="spec-key" placeholder="Parametr" value="${escapeHtml(key)}" style="flex: 1;">
+        <input type="text" class="spec-val" placeholder="Hodnota" value="${escapeHtml(val)}" style="flex: 1;">
         <button type="button" class="btn-delete" onclick="this.parentElement.remove()">✕</button>
     `;
     specsContainer.appendChild(row);
@@ -1255,7 +1276,7 @@ function editProduct(id) {
     }
 
     document.getElementById('prod-tag').value = prod.tag || '';
-    document.getElementById('prod-tag-en').value = prod.tagEn || prod.tag || '';
+    document.getElementById('prod-tag-en').value = prod.tag || prod.tagEn || '';
     document.getElementById('prod-desc').value = prod.description || '';
     document.getElementById('prod-desc-en').value = prod.descriptionEn || prod.description || '';
 
@@ -1298,12 +1319,13 @@ async function commitFileToGithub(filePath, contentObject, commitMessage) {
     if (!token || !owner || !repo) {
         log('Upozornění: Relace vypršela. Přihlaste se prosím znovu.', 'error');
         showScreen('login');
-        return;
+        return false;
     }
 
     try {
         log(`Získávám SHA pro ${filePath}...`);
         const getRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}`, {
+            cache: 'no-store',
             headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -1333,8 +1355,10 @@ async function commitFileToGithub(filePath, contentObject, commitMessage) {
 
         if (!putRes.ok) throw new Error('Chyba GitHub API.');
         log(`✓ Úspěšně uloženo a zacommitováno na GitHub!`, 'success');
+        return true;
     } catch (err) {
         log(`Chyba: ${err.message}`, 'error');
+        return false;
     }
 }
 
@@ -1346,12 +1370,13 @@ async function uploadBinaryFileToGithub(filePath, base64Data, commitMessage) {
     if (!token || !owner || !repo) {
         log('Upozornění: Relace vypršela. Přihlaste se prosím znovu.', 'error');
         showScreen('login');
-        return;
+        return false;
     }
 
     try {
         log(`Získávám SHA pro binární soubor ${filePath}...`);
         const getRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${branch}`, {
+            cache: 'no-store',
             headers: { 'Authorization': `Bearer ${token}` }
         });
 
@@ -1378,9 +1403,18 @@ async function uploadBinaryFileToGithub(filePath, base64Data, commitMessage) {
 
         if (!putRes.ok) throw new Error('Chyba při nahrávání souboru.');
         log(`✓ Soubor ${filePath} úspěšně nahrán na GitHub!`, 'success');
+        return true;
     } catch (err) {
         log(`Chyba při nahrávání souboru: ${err.message}`, 'error');
+        return false;
     }
+}
+
+function safeFileName(name) {
+    return String(name)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9._-]+/g, '-');
 }
 
 function setNestedValue(obj, path, value) {
@@ -1445,7 +1479,8 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
                 else if (currentVal.includes('img/logos/')) subFolder = 'img/logos/';
             }
 
-            const targetFilePath = 'public/' + subFolder + file.name;
+            const fileName = safeFileName(file.name);
+            const targetFilePath = 'public/' + subFolder + fileName;
 
             // Zachová prefix cesty, který daný JSON soubor používá (např. "public/", "../" nebo bez prefixu)
             let prefix = '';
@@ -1454,7 +1489,7 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
             } else if (currentVal.startsWith('../')) {
                 prefix = '../';
             }
-            const savedJsonPath = prefix + subFolder + file.name;
+            const savedJsonPath = prefix + subFolder + fileName;
 
             const base64Data = await new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -1464,14 +1499,15 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
             });
 
             log(`Nahrávám soubor ${file.name} do ${targetFilePath}...`);
-            await uploadBinaryFileToGithub(targetFilePath, base64Data, `CMS: Nahrán soubor ${file.name}`);
+            const uploaded = await uploadBinaryFileToGithub(targetFilePath, base64Data, `CMS: Nahrán soubor ${fileName}`);
+            if (!uploaded) return;
             setNestedValue(updatedData, keyPath, savedJsonPath);
         }
     }
 
     const pageTitle = document.getElementById('page-title').value;
-    await commitFileToGithub(dataFile, updatedData, `CMS: Aktualizován obsah ${dataFile} (${pageTitle})`);
-    showDashboard();
+    const saved = await commitFileToGithub(dataFile, updatedData, `CMS: Aktualizován obsah ${dataFile} (${pageTitle})`);
+    if (saved) showDashboard();
 });
 
 document.getElementById('product-form').addEventListener('submit', async (e) => {
@@ -1497,8 +1533,9 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
         const folder = isVideo ? 'public/video/' : 'public/img/';
         const subFolder = isVideo ? 'video/' : 'img/';
         
-        const fullUploadPath = folder + file.name;
-        imagePath = subFolder + file.name;
+        const fileName = safeFileName(file.name);
+        const fullUploadPath = folder + fileName;
+        imagePath = subFolder + fileName;
 
         const base64Data = await new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -1508,7 +1545,8 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
         });
 
         log(`Nahrávám nový soubor produktu ${file.name}...`);
-        await uploadBinaryFileToGithub(fullUploadPath, base64Data, `CMS: Nahrán soubor produktu ${file.name}`);
+        const uploaded = await uploadBinaryFileToGithub(fullUploadPath, base64Data, `CMS: Nahrán soubor produktu ${fileName}`);
+        if (!uploaded) return;
     }
 
     const specs = {};
@@ -1521,25 +1559,29 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     const selectedCat = categoriesData.find(c => c.id === category);
     const categoryLabel = selectedCat ? selectedCat.label : category;
 
+    const itemLang = currentAdminLang;
+    const langFields = itemLang === 'en'
+        ? { tag: tagEn, tagEn, description: descEn, descriptionEn: descEn }
+        : { tag, description: desc };
+    const sharedFields = { title, price, eurPrice, category, image: imagePath };
+
+    let savedProduct;
     if (editId) {
         const idx = productsData.findIndex(p => String(p.id) === String(editId));
-        if (idx !== -1) {
-            productsData[idx] = {
-                ...productsData[idx],
-                title, price, eurPrice, category, tag, tagEn, description: desc, descriptionEn: descEn, specs,
-                categoryLabel,
-                image: imagePath
-            };
-        }
+        if (idx === -1) return;
+        savedProduct = { ...productsData[idx], ...sharedFields, ...langFields, specs, categoryLabel };
+        productsData[idx] = savedProduct;
     } else {
-        const newProd = {
+        savedProduct = {
             id: String(Date.now()),
-            title, price, eurPrice, category, tag, tagEn, description: desc, descriptionEn: descEn, specs,
+            ...sharedFields,
+            tag: '', tagEn: '', description: '', descriptionEn: '',
+            ...langFields,
+            specs,
             categoryLabel,
-            stock: "skladem",
-            image: imagePath
+            stock: itemLang === 'en' ? 'in stock' : 'skladem'
         };
-        productsData.push(newProd);
+        productsData.push(savedProduct);
     }
 
     renderProductsList();
@@ -1547,16 +1589,41 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     fullShopData.categories = categoriesData;
     fullShopData.products = productsData;
 
-    const itemLang = currentAdminLang;
     const filePath = itemLang === 'en' ? 'public/data/e-shop_en.json' : 'public/data/e-shop.json';
 
-    await commitFileToGithub(filePath, fullShopData, `CMS: Uložen produkt ${title} (${itemLang.toUpperCase()})`);
+    const saved = await commitFileToGithub(filePath, fullShopData, `CMS: Uložen produkt ${title} (${itemLang.toUpperCase()})`);
+    if (!saved) return;
+
+    await syncOtherShop(itemLang, data => {
+        const otherCat = getNormalizedCategories(data).find(c => c.id === category);
+        const otherLabel = otherCat ? otherCat.label : categoryLabel;
+        const idx = data.products.findIndex(p => String(p.id) === String(savedProduct.id));
+        if (idx !== -1) {
+            data.products[idx] = { ...data.products[idx], ...sharedFields, categoryLabel: otherLabel };
+        } else {
+            data.products.push({ ...savedProduct, categoryLabel: otherLabel, stock: itemLang === 'en' ? 'skladem' : 'in stock' });
+        }
+    }, `CMS: Synchronizován produkt ${title}`);
+
     resetProductForm();
 });
 
+async function syncOtherShop(itemLang, change, commitMessage) {
+    const otherFile = itemLang === 'en' ? 'public/data/e-shop.json' : 'public/data/e-shop_en.json';
+    try {
+        const data = await fetchRepoJson(otherFile);
+        data.products = data.products || [];
+        change(data);
+        return await commitFileToGithub(otherFile, data, commitMessage);
+    } catch (err) {
+        log(`Chyba synchronizace druhého jazyka: ${err.message}`, 'error');
+        return false;
+    }
+}
+
 async function deleteProduct(id) {
     const prod = productsData.find(p => String(p.id) === String(id));
-    if (!confirm(`Opravdu chcete smazat produkt "${prod ? prod.title : id}"?`)) return;
+    if (!confirm(`Opravdu chcete smazat produkt "${prod ? prod.title : id}" v obou jazycích?`)) return;
 
     productsData = productsData.filter(p => String(p.id) !== String(id));
     renderProductsList();
@@ -1567,7 +1634,12 @@ async function deleteProduct(id) {
     const itemLang = currentAdminLang;
     const filePath = itemLang === 'en' ? 'public/data/e-shop_en.json' : 'public/data/e-shop.json';
 
-    await commitFileToGithub(filePath, fullShopData, `CMS: Smazán produkt ${prod ? prod.title : id} (${itemLang.toUpperCase()})`);
+    const saved = await commitFileToGithub(filePath, fullShopData, `CMS: Smazán produkt ${prod ? prod.title : id} (${itemLang.toUpperCase()})`);
+    if (!saved) return;
+
+    await syncOtherShop(itemLang, data => {
+        data.products = data.products.filter(p => String(p.id) !== String(id));
+    }, `CMS: Smazán produkt ${prod ? prod.title : id}`);
 }
 
 bootCmsAuth();
@@ -1579,7 +1651,7 @@ const cmsFieldLabels = {
     "filterBtnShowText": "Text tlačítka pro zobrazení filtrů",
     "sortRecommended": "Text řazení: Doporučené",
     "sortPriceAsc": "Text řazení: Nejnižší > Nejvyšší",
-    "sortPriceDesc": "Text řazení: Nejvyšší > Nejvyšší",
+    "sortPriceDesc": "Text řazení: Nejvyšší > Nejnižší",
     "resetAllFiltersText": "Tlačítko: Resetovat všechny filtry",
     "captionCategories": "Nadpis sekce: Kategorie",
     "catAllText": "Kategorie: Všechny",
