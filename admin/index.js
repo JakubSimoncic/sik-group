@@ -1670,6 +1670,7 @@ const cmsFieldLabels = {
     "resetPriceText": "Tlačítko: Resetovat cenu",
     "captionStock": "Nadpis sekce: Dostupnost",
     "stockInStockText": "Stav skladu: Komponenty skladem",
+    "modalDescHeading": "Detail produktu: Nadpis popisu",
     "modalSpecsHeading": "Detail produktu: Nadpis specifikací",
     "modalButtonText": "Detail produktu: Text tlačítka poptávky",
 
