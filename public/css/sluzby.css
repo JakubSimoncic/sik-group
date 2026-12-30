@@ -1,253 +1,162 @@
 /* ==========================================================================
-   SIK-GROUP // SLUŽBY & PORTFOLIO (APPLE HIGH-TECH DESIGN)
+   SIK-GROUP // SLUŽBY & PORTFOLIO
    ========================================================================== */
 
 .srv-page {
-    --srv-surface: rgba(255, 255, 255, 0.03);
-    --srv-surface-hover: rgba(255, 255, 255, 0.06);
-    --srv-border: rgba(255, 255, 255, 0.09);
-    --srv-border-strong: rgba(255, 255, 255, 0.18);
-    --srv-text-primary: #f5f5f7;
-    --srv-text-secondary: #86868b;
-    --srv-accent: var(--accent-color, #00f5d4);
-    color: var(--srv-text-primary);
-    padding-bottom: 110px;
+    --srv-panel: #0e0e0e;
+    --srv-border: rgba(255, 255, 255, 0.08);
+    --srv-border-strong: rgba(255, 255, 255, 0.2);
+    background: #000000;
+    padding-bottom: 100px;
 }
 
 .srv-container {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1400px;
     margin: 0 auto;
-    padding: 0 28px;
+    padding: 0 6rem;
 }
 
 /* 1. HERO SEKCE */
 .srv-hero {
-    padding: 130px 0 64px;
-    text-align: center;
-}
-
-.srv-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--srv-accent);
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--srv-border);
-    margin-bottom: 24px;
+    padding: 160px 0 40px;
 }
 
 .srv-title {
-    font-size: clamp(2.4rem, 5vw, 4.1rem);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
-    max-width: 900px;
-    margin: 0 auto 22px;
-    color: var(--srv-text-primary);
-}
-
-.srv-subtitle {
-    font-size: clamp(1.02rem, 1.5vw, 1.2rem);
-    line-height: 1.6;
-    color: var(--srv-text-secondary);
-    max-width: 680px;
-    margin: 0 auto 36px;
-    font-weight: 400;
-}
-
-.srv-hero-actions {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
+    font-size: clamp(2.2rem, 5vw, 3.7rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
 }
 
 .srv-btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 14px 28px;
-    border-radius: 999px;
-    background: #f5f5f7;
-    color: #0a0a0c;
-    font-size: 0.92rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.22s ease;
+    padding: 16px 36px;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .srv-btn-primary:hover {
-    background: #ffffff;
+    background: transparent;
+    color: #ffffff;
     transform: translateY(-2px);
 }
 
-.srv-btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 14px 26px;
-    border-radius: 999px;
-    background: var(--srv-surface);
-    color: var(--srv-text-primary);
-    border: 1px solid var(--srv-border);
-    font-size: 0.92rem;
-    font-weight: 500;
-    text-decoration: none;
-    backdrop-filter: blur(12px);
-    transition: border-color 0.22s ease, background 0.22s ease;
-}
-
-.srv-btn-secondary:hover {
-    border-color: var(--srv-border-strong);
-    background: var(--srv-surface-hover);
-}
-
-/* 2. HLAVNÍ SHOWREEL STAGE (16:9 YOUTUBE IFRAME) */
+/* 2. SHOWREEL */
 .srv-showreel {
-    padding: 16px 0 88px;
+    padding-bottom: 100px;
 }
 
 .srv-stage-frame {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 22px;
-    overflow: hidden;
-    background: #050507;
+    background: #0a0a0a;
     border: 1px solid var(--srv-border);
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+    border-radius: 2px;
+    overflow: hidden;
 }
 
-.srv-stage-frame iframe {
+.srv-stage-frame .srv-work-media {
     position: absolute;
     inset: 0;
-    width: 100%;
     height: 100%;
-    border: 0;
 }
 
-.srv-stage-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px 4px 0;
-    flex-wrap: wrap;
-}
-
-.srv-stage-title {
-    font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--srv-text-primary);
-}
-
-.srv-spec-pill {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--srv-text-secondary);
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: var(--srv-surface);
-    border: 1px solid var(--srv-border);
-}
-
-/* 3. VÝBĚR DĚL (FILTERABLE PORTFOLIO GRID) */
+/* 3. VÝBĚR DĚL */
 .srv-works {
-    padding: 24px 0 96px;
+    padding-bottom: 100px;
+    scroll-margin-top: var(--nav-height);
 }
 
 .srv-works-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
-    margin-bottom: 36px;
-    flex-wrap: wrap;
+    margin-bottom: 40px;
     border-bottom: 1px solid var(--srv-border);
-    padding-bottom: 24px;
 }
 
 .srv-section-title {
-    font-size: clamp(1.75rem, 3vw, 2.4rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    color: var(--srv-text-primary);
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
 }
 
-/* Apple Segmented Filter Tabs */
+.srv-works-header .srv-section-title {
+    padding-bottom: 18px;
+}
+
 .srv-filter-bar {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid var(--srv-border);
+    display: flex;
     flex-wrap: wrap;
+    gap: 0 28px;
 }
 
 .srv-filter-btn {
     background: transparent;
     border: none;
-    color: var(--srv-text-secondary);
-    font-size: 0.84rem;
-    font-weight: 500;
-    padding: 8px 18px;
-    border-radius: 999px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0 0 18px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, border-color 0.2s ease;
 }
 
 .srv-filter-btn:hover {
-    color: var(--srv-text-primary);
+    color: #ffffff;
 }
 
 .srv-filter-btn.active {
-    background: #f5f5f7;
-    color: #0a0a0c;
-    font-weight: 600;
+    color: #ffffff;
+    border-bottom-color: var(--accent-tech);
 }
 
-/* Mřížka videí */
 .srv-works-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-    gap: 32px 26px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
 }
 
 .srv-work-card {
     display: flex;
     flex-direction: column;
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    background: var(--srv-panel);
+    border: 1px solid var(--srv-border);
+    border-radius: 2px;
+    transition: border-color 0.25s ease;
+}
+
+.srv-work-card:hover {
+    border-color: rgba(0, 209, 199, 0.4);
 }
 
 .srv-work-media {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: 16px;
     overflow: hidden;
-    background: #07080b;
-    border: 1px solid var(--srv-border);
+    background: #0a0a0a;
     cursor: pointer;
-    transition: border-color 0.28s ease, box-shadow 0.28s ease;
-}
-
-.srv-work-card:hover .srv-work-media {
-    border-color: var(--srv-border-strong);
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
 }
 
 .srv-work-media img {
@@ -255,14 +164,15 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+    transition: transform 0.4s ease;
 }
 
-.srv-work-card:hover .srv-work-media img {
-    transform: scale(1.03);
+.srv-work-media:hover img {
+    transform: scale(1.02);
 }
 
-.srv-work-media iframe {
+.srv-work-media iframe,
+.srv-stage-frame iframe {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -276,161 +186,113 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.08));
-    transition: background 0.25s ease;
-}
-
-.srv-work-card:hover .srv-play-trigger {
-    background: rgba(0, 0, 0, 0.18);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.6) 100%);
 }
 
 .srv-glass-play {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.32);
-    color: #ffffff;
+    width: 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.25s ease;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid var(--accent-tech);
+    border-radius: 2px;
+    color: var(--accent-tech);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .srv-glass-play svg {
     width: 20px;
     height: 20px;
     fill: currentColor;
-    margin-left: 2px;
 }
 
-.srv-work-card:hover .srv-glass-play {
-    transform: scale(1.08);
-    background: rgba(255, 255, 255, 0.26);
+.srv-work-media:hover .srv-glass-play,
+.srv-work-media:focus-visible .srv-glass-play {
+    background: var(--accent-tech);
+    color: #080808;
+}
+
+.srv-work-media:focus-visible {
+    outline: 2px solid var(--accent-tech);
+    outline-offset: -2px;
 }
 
 .srv-work-info {
-    padding-top: 14px;
+    padding: 24px;
 }
 
 .srv-work-meta-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 6px;
+    margin-bottom: 14px;
 }
 
 .srv-work-cat {
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--srv-accent);
+    padding-left: 10px;
+    border-left: 2px solid var(--accent-tech);
 }
 
 .srv-work-spec {
-    font-size: 0.74rem;
-    color: var(--srv-text-secondary);
-    font-variant-numeric: tabular-nums;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
 }
 
 .srv-work-title {
-    font-size: 1.12rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--srv-text-primary);
-    margin-bottom: 6px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.3;
+    text-transform: uppercase;
+    margin-bottom: 10px;
 }
 
 .srv-work-desc {
     font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--srv-text-secondary);
+    line-height: 1.7;
+    color: var(--text-muted);
 }
 
-/* 4. SPECIFIKACE & VÝSTUPY (APPLE BENTO ROW) */
-.srv-specs-section {
-    padding: 16px 0 92px;
-}
-
-.srv-specs-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-top: 28px;
-}
-
-.srv-spec-card {
-    background: var(--srv-surface);
-    border: 1px solid var(--srv-border);
-    border-radius: 20px;
-    padding: 30px 28px;
-}
-
-.srv-spec-index {
-    display: block;
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--srv-accent);
-    margin-bottom: 14px;
-}
-
-.srv-spec-card h3 {
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    margin-bottom: 10px;
-    color: var(--srv-text-primary);
-}
-
-.srv-spec-card p {
-    font-size: 0.92rem;
-    line-height: 1.6;
-    color: var(--srv-text-secondary);
-}
-
-/* 5. SPODNÍ CTA */
-.srv-cta-banner {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.015) 100%);
-    border: 1px solid var(--srv-border);
-    border-radius: 24px;
-    padding: 64px 32px;
+/* 4. REZERVACE */
+.srv-cta-section {
     text-align: center;
 }
 
-.srv-cta-banner h2 {
-    font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    max-width: 700px;
-    margin: 0 auto 14px;
-}
-
-.srv-cta-banner p {
-    color: var(--srv-text-secondary);
-    font-size: 1.02rem;
-    max-width: 560px;
-    margin: 0 auto 30px;
-}
-
-@media (max-width: 960px) {
-    .srv-specs-grid {
-        grid-template-columns: 1fr;
+@media (max-width: 1024px) {
+    .srv-container {
+        padding: 0 3rem;
+    }
+    .srv-works-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+    .srv-container {
+        padding: 0 1.2rem;
+    }
     .srv-hero {
-        padding: 108px 0 48px;
+        padding: 120px 0 28px;
     }
     .srv-works-grid {
         grid-template-columns: 1fr;
     }
-    .srv-cta-banner {
-        padding: 44px 20px;
+    .srv-showreel,
+    .srv-works {
+        padding-bottom: 70px;
+    }
+    .srv-filter-bar {
+        gap: 14px 22px;
+    }
+    .srv-filter-btn {
+        padding-bottom: 10px;
     }
 }
