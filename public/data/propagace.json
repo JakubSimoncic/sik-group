@@ -1,11 +1,6 @@
 {
-  "badge": "DRONES & FPV CINEMA",
   "title": "Propagační videa & Brand Content",
-  "subtitle": "Od precizních interiérových FPV průletů na jeden zátah až po letecké 4K záběry areálů. Tvoříme vizuální obsah, který okamžitě odliší vaši značku.",
-  "ctaText": "Nezávazně poptat",
-  "galleryBtnText": "Výběr děl",
   "showreelTitle": "SIK-GROUP // Commercial & FPV Showreel",
-  "showreelSpec": "4K 60FPS • FPV & CINEMA",
   "showreelVideo": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
   "galleryTitle": "Výběr děl",
   "filterAllText": "Vše",
@@ -53,25 +48,5 @@
       "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
     }
   ],
-  "deliverablesTitle": "Standard produkce",
-  "deliverables": [
-    {
-      "number": "01 // PRODUKCE",
-      "title": "Kompletní realizace na klíč",
-      "description": "Od úvodního konceptu a zajištění letových povolení až po finální střih připravený k nasazení."
-    },
-    {
-      "number": "02 // FORMÁTY",
-      "title": "Master 16:9 i vertikální 9:16",
-      "description": "Dodáváme jak hlavní filmový formát pro web a YouTube, tak dynamické výřezy pro Reels a TikTok."
-    },
-    {
-      "number": "03 // POSTPRODUKCE",
-      "title": "Color grading & sound design",
-      "description": "Filmové barevné ladění, prostorové zvukové efekty a licencovaná hudba."
-    }
-  ],
-  "bottomCtaTitle": "Máte projekt, který stojí za to ukázat?",
-  "bottomCtaText": "Vyberte si termín v kalendáři a společně připravíme koncept natáčení.",
   "bottomCtaBtn": "Rezervovat termín"
 }
