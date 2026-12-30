@@ -703,6 +703,17 @@
     color: #080808;
 }
 
+.form-gdpr {
+    margin-top: -10px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.form-gdpr a {
+    color: var(--accent-tech);
+}
+
 .booking-form input:-webkit-autofill,
 .booking-form input:-webkit-autofill:hover,
 .booking-form input:-webkit-autofill:focus,
