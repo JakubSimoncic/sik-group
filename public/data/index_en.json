@@ -49,5 +49,7 @@
   "formPlaceholderEmail": "Email",
   "formPlaceholderPhone": "Phone number",
   "formPlaceholderProject": "Project description",
-  "formSubmitBtn": "Confirm date"
+  "formSubmitBtn": "Confirm date",
+  "formGdprText": "By submitting, you acknowledge the processing of your personal data.",
+  "formGdprLinkText": "Privacy policy"
 }
