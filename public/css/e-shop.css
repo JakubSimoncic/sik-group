@@ -474,15 +474,6 @@
 /* ==========================================================================
    CELOSTRÁNKOVÝ DETAIL PRODUKTU (ZARA / NOTINO EDITORIAL LAYOUT)
    ========================================================================== */
-.pdp-view {
-  animation: pdpFadeIn 0.25s ease;
-}
-
-@keyframes pdpFadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 .pdp-topbar {
   display: flex;
   justify-content: space-between;
@@ -526,100 +517,172 @@
 .pdp-main-layout {
   display: grid;
   grid-template-columns: 1.55fr 1fr;
-  gap: 64px;
+  gap: 48px;
   align-items: start;
 }
 
-/* LEVÝ SLOUPEC: VELKÁ EDITORIAL MŘÍŽKA MÉDIÍ (3D MODEL + FOTKY) */
+/* GALERIE: náhledy + velká fotka */
 .pdp-media-stream {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-
-.pdp-media-card {
-  position: relative;
-  background: radial-gradient(circle at center, #0e1314 0%, #050505 100%);
-  border: 1px solid #161616;
-  border-radius: 6px;
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  gap: 14px;
+  align-items: flex-start;
+  min-width: 0;
+  position: sticky;
+  top: 110px;
 }
 
-/* První položky (3D model i hlavní detailní fotka) přes plnou šířku levého sloupce */
-.pdp-media-card.is-featured {
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 10;
+.pdp-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 0 0 84px;
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
-.pdp-media-card.is-image {
-  cursor: zoom-in;
+.pdp-thumb {
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+  padding: 0;
+  background: #0a0a0a;
+  border: 1px solid #1c1c1c;
+  border-radius: 4px;
+  overflow: hidden;
+  color: #00D1C7;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.pdp-media-card img {
+.pdp-thumb.active {
+  border-color: #00D1C7;
+}
+
+.pdp-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+  display: block;
 }
 
-.pdp-media-card.is-image:hover img {
-  transform: scale(1.03);
+.pdp-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  background: #0a0a0a;
+  border: 1px solid #161616;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
-.pdp-media-card model-viewer,
-.pdp-media-card iframe {
+.pdp-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.pdp-track::-webkit-scrollbar,
+.pdp-thumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.pdp-slide {
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+}
+
+.pdp-slide.is-image {
+  cursor: zoom-in;
+}
+
+.pdp-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pdp-slide model-viewer,
+.pdp-slide iframe {
   width: 100%;
   height: 100%;
   border: none;
   background: transparent;
 }
 
-.pdp-media-badge {
+.pdp-arrow {
   position: absolute;
-  top: 16px;
-  left: 16px;
-  background: rgba(0, 0, 0, 0.8);
-  border: 1px solid rgba(0, 209, 199, 0.35);
-  color: #00D1C7;
-  font-size: 0.72rem;
-  font-family: monospace;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  padding: 5px 11px;
-  border-radius: 3px;
-  pointer-events: none;
-  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid #2a2a2a;
+  color: #ffffff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.pdp-zoom-hint {
-  position: absolute;
-  bottom: 14px;
-  right: 14px;
-  background: rgba(0, 0, 0, 0.82);
-  border: 1px solid #262626;
-  color: #cccccc;
-  font-size: 0.7rem;
-  font-family: monospace;
-  letter-spacing: 0.8px;
-  padding: 6px 11px;
-  border-radius: 4px;
-  opacity: 0;
-  transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.pdp-media-card.is-image:hover .pdp-zoom-hint {
-  opacity: 1;
+.pdp-arrow:hover {
   border-color: #00D1C7;
   color: #00D1C7;
 }
 
-/* PRAVÝ SLOUPEC: STICKY PANEL S POPISKEM A SPECIFIKACÍ */
+.pdp-arrow.prev { left: 14px; }
+.pdp-arrow.next { right: 14px; }
+
+/* ROZBALOVACÍ SEKCE */
+.pdp-accordion {
+  border-top: 1px solid #1c1c1c;
+}
+
+.pdp-accordion:last-child {
+  border-bottom: 1px solid #1c1c1c;
+}
+
+.pdp-accordion summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pdp-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.pdp-accordion summary::after {
+  content: "+";
+  font-size: 1.3rem;
+  color: #00D1C7;
+}
+
+.pdp-accordion[open] summary::after {
+  content: "−";
+}
+
+.pdp-accordion .pdp-short-desc {
+  white-space: pre-line;
+  margin: 0 0 22px;
+}
+
+.pdp-accordion .tech-specs-list {
+  margin: 0 0 22px;
+}
+
 .pdp-info-sticky {
   position: sticky;
   top: 120px;
@@ -812,21 +875,21 @@
 .tech-lightbox-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.95);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.96);
   z-index: 2000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 40px;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .tech-lightbox-overlay.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -918,7 +981,8 @@
     gap: 36px;
   }
 
-  .pdp-info-sticky {
+  .pdp-info-sticky,
+  .pdp-media-stream {
     position: static;
   }
 
@@ -1031,9 +1095,28 @@
 
 @media (max-width: 576px) {
   .tech-grid,
-  .pdp-related-grid,
-  .pdp-media-stream {
+  .pdp-related-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pdp-media-stream {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .pdp-thumbs {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .pdp-thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .pdp-stage {
+    flex: 0 0 auto;
   }
 
   .pdp-info-sticky {
