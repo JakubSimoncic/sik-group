@@ -68,25 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return '../' + clean;
     }
 
-    // Zkrátí příliš dlouhý popis na přehledný úvodní odstavec (jako na Zara / Notino)
-    function formatCompactDescription(rawDesc, activeLang) {
-        if (!rawDesc || !String(rawDesc).trim()) {
-            return activeLang === 'en'
-                ? 'Custom-built FPV drone tuned for maximum reliability and performance.'
-                : 'Zakázkově stavěný FPV dron laděný pro maximální spolehlivost a výkon.';
-        }
-        const paragraphs = String(rawDesc)
-            .split(/\n\s*\n/)
-            .map(p => p.trim())
-            .filter(Boolean);
-
-        const firstTwo = paragraphs.slice(0, 2).join('\n\n');
-        if (firstTwo.length <= 360) return firstTwo;
-        return paragraphs[0].length > 360
-            ? paragraphs[0].slice(0, 357).trim() + '...'
-            : paragraphs[0];
-    }
-
     // Sestaví média v pořadí: 1. 3D model (je-li zadán), 2. Hlavní náhledová fotka, 3. Další fotky
     function buildProductMediaItems(product) {
         const items = [];
@@ -262,6 +243,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (shopData.stockInStockText && document.getElementById('label-stock-instock')) {
                     document.getElementById('label-stock-instock').textContent = shopData.stockInStockText;
+                }
+                if (shopData.modalDescHeading && document.getElementById('modal-desc-heading')) {
+                    document.getElementById('modal-desc-heading').textContent = shopData.modalDescHeading;
                 }
                 if (shopData.modalSpecsHeading && document.getElementById('modal-specs-heading')) {
                     document.getElementById('modal-specs-heading').textContent = shopData.modalSpecsHeading;
@@ -575,6 +559,74 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function loadModelViewer() {
+        if (document.getElementById('model-viewer-lib')) return;
+        const script = document.createElement('script');
+        script.id = 'model-viewer-lib';
+        script.type = 'module';
+        script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js';
+        document.head.appendChild(script);
+    }
+
+    function renderGallery(mediaItems, titleText, activeLang) {
+        if (!pdpMediaStream) return;
+        const en = activeLang === 'en';
+        const items = [...mediaItems].sort((a, b) => (a.type === '3d') - (b.type === '3d'));
+        const many = items.length > 1;
+
+        pdpMediaStream.innerHTML = `
+            <div class="pdp-thumbs${many ? '' : ' hidden'}"></div>
+            <div class="pdp-stage">
+                <div class="pdp-track"></div>
+                <button type="button" class="pdp-arrow prev${many ? '' : ' hidden'}" aria-label="${en ? 'Previous photo' : 'Předchozí fotka'}">‹</button>
+                <button type="button" class="pdp-arrow next${many ? '' : ' hidden'}" aria-label="${en ? 'Next photo' : 'Další fotka'}">›</button>
+            </div>
+        `;
+
+        const thumbs = pdpMediaStream.querySelector('.pdp-thumbs');
+        const track = pdpMediaStream.querySelector('.pdp-track');
+        const currentIndex = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+        const goTo = index => {
+            const target = (index + items.length) % items.length;
+            track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+        };
+        const markActive = index => {
+            Array.from(thumbs.children).forEach((thumb, i) => thumb.classList.toggle('active', i === index));
+        };
+
+        items.forEach((item, index) => {
+            const slide = document.createElement('div');
+            slide.className = 'pdp-slide';
+
+            const thumb = document.createElement('button');
+            thumb.type = 'button';
+            thumb.className = 'pdp-thumb';
+            thumb.setAttribute('aria-label', `${titleText} ${index + 1}`);
+            thumb.addEventListener('click', () => goTo(index));
+
+            if (item.type === '3d') {
+                if (!item.isEmbed) loadModelViewer();
+                slide.innerHTML = item.isEmbed
+                    ? `<iframe src="${item.src}" title="${titleText} 3D" loading="lazy" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>`
+                    : `<model-viewer src="${item.src}" alt="${titleText} 3D" camera-controls auto-rotate shadow-intensity="1" touch-action="pan-y"></model-viewer>`;
+                thumb.textContent = '3D';
+            } else {
+                slide.classList.add('is-image');
+                slide.innerHTML = `<img src="${item.src}" alt="${titleText}" decoding="async"${index ? ' loading="lazy"' : ''}>`;
+                slide.addEventListener('click', () => openLightboxAt(item.src));
+                thumb.innerHTML = `<img src="${item.src}" alt="" loading="lazy" decoding="async">`;
+            }
+
+            track.appendChild(slide);
+            thumbs.appendChild(thumb);
+        });
+
+        pdpMediaStream.querySelector('.pdp-arrow.prev').addEventListener('click', () => goTo(currentIndex() - 1));
+        pdpMediaStream.querySelector('.pdp-arrow.next').addEventListener('click', () => goTo(currentIndex() + 1));
+        track.addEventListener('scroll', () => markActive(currentIndex()), { passive: true });
+        markActive(0);
+    }
+
     function renderRelatedProducts(currentProduct, activeLang) {
         if (!pdpRelatedSection || !pdpRelatedGrid) return;
 
@@ -623,43 +675,9 @@ document.addEventListener('DOMContentLoaded', () => {
             pdpStockPill.textContent = activeLang === 'en' ? 'READY TO FLY' : 'K MÁNÍ';
         }
 
-        // Vykreslení velkých karet médií: 1. 3D model (je-li), 2. Hlavní fotka, 3+ Další fotky
         const mediaItems = buildProductMediaItems(product);
         currentLightboxImages = mediaItems.filter(m => m.type === 'image').map(m => m.src);
-
-        if (pdpMediaStream) {
-            pdpMediaStream.innerHTML = '';
-            mediaItems.forEach((item, index) => {
-                const card = document.createElement('div');
-                const isFeatured = item.type === '3d' || item.isMainPhoto || mediaItems.length === 1;
-                card.className = 'pdp-media-card' + (isFeatured ? ' is-featured' : '') + (item.type === 'image' ? ' is-image' : '');
-
-                if (item.type === '3d') {
-                    const viewerHtml = item.isEmbed
-                        ? `<iframe src="${item.src}" title="${titleText} 3D" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>`
-                        : `<model-viewer src="${item.src}" alt="${titleText} 3D" camera-controls auto-rotate shadow-intensity="1" touch-action="pan-y"></model-viewer>`;
-
-                    card.innerHTML = `
-                        <span class="pdp-media-badge">3D MODEL // INTERACTIVE</span>
-                        ${viewerHtml}
-                    `;
-                } else {
-                    const badgeText = item.isMainPhoto
-                        ? (activeLang === 'en' ? 'MAIN PHOTO' : 'HLAVNÍ FOTKA')
-                        : `${activeLang === 'en' ? 'DETAIL' : 'DETAIL'} 0${index + 1}`;
-                    const zoomText = activeLang === 'en' ? '⛶ ZOOM' : '⛶ ZVĚTŠIT';
-
-                    card.innerHTML = `
-                        <span class="pdp-media-badge">${badgeText}</span>
-                        <img src="${item.src}" alt="${titleText}" loading="lazy">
-                        <span class="pdp-zoom-hint">${zoomText}</span>
-                    `;
-                    card.addEventListener('click', () => openLightboxAt(item.src));
-                }
-
-                pdpMediaStream.appendChild(card);
-            });
-        }
+        renderGallery(mediaItems, titleText, activeLang);
 
         document.getElementById('modal-category').textContent = `${catLabel} //`;
         document.getElementById('modal-title').textContent = titleText;
@@ -669,7 +687,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('modal-price').innerHTML = `${formattedPrice} ${currencyTextGlobal} <span class="price-eur">/ ${formattedSecondaryPrice} ${secondaryCurrency}</span>`;
 
         const rawDesc = (activeLang === 'en' && product.descriptionEn) ? product.descriptionEn : product.description;
-        document.getElementById('modal-description').textContent = formatCompactDescription(rawDesc, activeLang);
+        document.getElementById('modal-description').textContent = String(rawDesc || '').trim();
+        const descBlock = document.getElementById('pdp-desc-block');
+        if (descBlock) descBlock.classList.toggle('hidden', !String(rawDesc || '').trim());
 
         const specsList = document.getElementById('modal-specs');
         specsList.innerHTML = '';
@@ -701,7 +721,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.history.pushState({ productId: product.id }, '', url);
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function closeProductDetail(pushHistory = true) {
@@ -716,7 +736,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.history.pushState({}, '', url);
         }
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     if (pdpBackBtn) {
