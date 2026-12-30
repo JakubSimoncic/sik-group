@@ -1,11 +1,6 @@
 {
-  "badge": "WEDDINGS & MILESTONES",
   "title": "Personal Events & Memories",
-  "subtitle": "Weddings, anniversaries, or graduation balls. We capture your special day naturally, discreetly, and in timeless cinema quality.",
-  "ctaText": "Check your date",
-  "galleryBtnText": "Selected works",
   "showreelTitle": "SIK-GROUP // Weddings & Personal Showreel",
-  "showreelSpec": "4K CINEMA • GROUND & AERIAL",
   "showreelVideo": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
   "galleryTitle": "Selected Works",
   "filterAllText": "All",
@@ -53,25 +48,5 @@
       "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
     }
   ],
-  "deliverablesTitle": "What's Included",
-  "deliverables": [
-    {
-      "number": "01 // APPROACH",
-      "title": "Discreet & Natural Filming",
-      "description": "We blend into the background and capture genuine emotions as they unfold."
-    },
-    {
-      "number": "02 // DELIVERABLES",
-      "title": "Feature Film + Short Teaser",
-      "description": "You receive both the full keepsake film with vows and a short highlight cut to share."
-    },
-    {
-      "number": "03 // GEAR",
-      "title": "Ground & Aerial Cinematography",
-      "description": "Combining intimate ground shots with smooth aerial perspectives of your venue."
-    }
-  ],
-  "bottomCtaTitle": "Planning a special milestone?",
-  "bottomCtaText": "Send us your date and venue—we would love to hear about your plans.",
   "bottomCtaBtn": "Book a date"
 }
