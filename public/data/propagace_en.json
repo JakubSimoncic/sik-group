@@ -1,11 +1,6 @@
 {
-  "badge": "DRONES & FPV CINEMA",
   "title": "Commercial & Brand Content",
-  "subtitle": "From precision single-take indoor FPV fly-throughs to 4K aerial cinematography. We craft visual stories that immediately set your brand apart.",
-  "ctaText": "Request a shoot",
-  "galleryBtnText": "Selected works",
   "showreelTitle": "SIK-GROUP // Commercial & FPV Showreel",
-  "showreelSpec": "4K 60FPS • FPV & CINEMA",
   "showreelVideo": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
   "galleryTitle": "Selected Works",
   "filterAllText": "All",
@@ -53,25 +48,5 @@
       "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
     }
   ],
-  "deliverablesTitle": "Production Standard",
-  "deliverables": [
-    {
-      "number": "01 // PRODUCTION",
-      "title": "Turnkey Execution",
-      "description": "From creative storyboard and flight permits to final edited delivery ready for launch."
-    },
-    {
-      "number": "02 // FORMATS",
-      "title": "16:9 Master & 9:16 Vertical",
-      "description": "We deliver both the widescreen master for web/YouTube and vertical edits for Reels and TikTok."
-    },
-    {
-      "number": "03 // POST-PRODUCTION",
-      "title": "Color Grading & Sound Design",
-      "description": "Cinema-grade color pipeline, bespoke sound design, and fully licensed music."
-    }
-  ],
-  "bottomCtaTitle": "Have a project worth showcasing?",
-  "bottomCtaText": "Pick an available date in our calendar and let's plan your shoot.",
   "bottomCtaBtn": "Book a date"
 }
