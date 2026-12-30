@@ -1,11 +1,6 @@
 {
-  "badge": "WEDDINGS & MILESTONES",
   "title": "Osobní akce & Vzpomínky",
-  "subtitle": "Svatba, výročí nebo maturitní ples. Zachytíme váš výjimečný den přirozeně, nenápadně a ve filmové kvalitě, ke které se budete rádi vracet.",
-  "ctaText": "Ověřit termín",
-  "galleryBtnText": "Výběr děl",
   "showreelTitle": "SIK-GROUP // Weddings & Personal Showreel",
-  "showreelSpec": "4K CINEMA • GROUND & AERIAL",
   "showreelVideo": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
   "galleryTitle": "Výběr děl",
   "filterAllText": "Vše",
@@ -53,25 +48,5 @@
       "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
     }
   ],
-  "deliverablesTitle": "Co je součástí balíčku",
-  "deliverables": [
-    {
-      "number": "01 // PŘÍSTUP",
-      "title": "Nenápadné a přirozené natáčení",
-      "description": "Splyneme s hosty a zachycujeme autentické emoce tak, jak přirozeně přicházejí."
-    },
-    {
-      "number": "02 // VÝSTUPY",
-      "title": "Hlavní film + krátký teaser",
-      "description": "Získáte jak kompletní vzpomínkový film se zvukem slibů, tak krátký sestřih pro rychlé sdílení."
-    },
-    {
-      "number": "03 // TECHNIKA",
-      "title": "Pozemní kamery i tichý dron",
-      "description": "Kombinace detailních záběrů ze země a jemných leteckých pohledů na místo konání."
-    }
-  ],
-  "bottomCtaTitle": "Čeká vás důležitý životní den?",
-  "bottomCtaText": "Napište nám termín a místo konání – rádi s vámi probereme detaily.",
   "bottomCtaBtn": "Rezervovat termín"
 }
