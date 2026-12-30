@@ -49,5 +49,7 @@
   "formPlaceholderEmail": "Email",
   "formPlaceholderPhone": "Telefonní číslo",
   "formPlaceholderProject": "Popis vašeho projektu",
-  "formSubmitBtn": "Potvrdit termín"
+  "formSubmitBtn": "Potvrdit termín",
+  "formGdprText": "Odesláním berete na vědomí zpracování osobních údajů.",
+  "formGdprLinkText": "Ochrana osobních údajů"
 }
