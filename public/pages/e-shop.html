@@ -11,9 +11,6 @@
     
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/e-shop.css">
-
-    <!-- Podpora pro interaktivní 3D modely (.glb / .gltf) -->
-    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body>
     <header>
@@ -166,8 +163,6 @@
                 <h1 class="pdp-title" id="modal-title"></h1>
                 <div class="pdp-price" id="modal-price"></div>
 
-                <p class="pdp-short-desc" id="modal-description"></p>
-
                 <div class="pdp-actions">
                     <a href="kontakt.html#kontakt" class="tech-modal-btn">
                         <span id="modal-btn-text"></span>
@@ -175,10 +170,15 @@
                     </a>
                 </div>
 
-                <div class="pdp-specs-block" id="pdp-specs-block">
-                    <h4 class="tech-specs-heading" id="modal-specs-heading"></h4>
+                <details class="pdp-accordion" id="pdp-desc-block" open>
+                    <summary class="tech-specs-heading" id="modal-desc-heading">Popis</summary>
+                    <p class="pdp-short-desc" id="modal-description"></p>
+                </details>
+
+                <details class="pdp-accordion" id="pdp-specs-block">
+                    <summary class="tech-specs-heading" id="modal-specs-heading"></summary>
                     <ul class="tech-specs-list" id="modal-specs"></ul>
-                </div>
+                </details>
             </aside>
         </div>
 
