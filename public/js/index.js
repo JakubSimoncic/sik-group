@@ -125,6 +125,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = document.getElementById('form-submit-btn');
             if (submitBtn && data.formSubmitBtn) submitBtn.textContent = data.formSubmitBtn;
 
+            const gdprText = document.getElementById('form-gdpr-text');
+            if (gdprText && data.formGdprText) gdprText.textContent = data.formGdprText;
+
+            const gdprLink = document.getElementById('form-gdpr-link');
+            if (gdprLink && data.formGdprLinkText) gdprLink.textContent = data.formGdprLinkText;
+
             if (data.dateUnselectedText) dateUnselectedText = data.dateUnselectedText;
             const presenter = document.getElementById('selected-date-presenter');
             if (presenter && presenter.classList.contains('date-unselected')) presenter.textContent = dateUnselectedText;
