@@ -50,6 +50,7 @@
   "formPlaceholderPhone": "Telefonní číslo",
   "formPlaceholderProject": "Popis vašeho projektu",
   "formSubmitBtn": "Potvrdit termín",
+  "formLangLabel": "Jazyk komunikace",
   "formGdprText": "Odesláním berete na vědomí zpracování osobních údajů.",
   "formGdprLinkText": "Ochrana osobních údajů"
 }
