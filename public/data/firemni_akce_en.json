@@ -1,11 +1,6 @@
 {
-  "badge": "EVENTS & FESTIVALS",
   "title": "Large Events & Corporate Shows",
-  "subtitle": "Conferences, festivals, motorsport, and concerts. We combine high-speed FPV drones, cinema drones, and ground crews to capture the energy from every angle.",
-  "ctaText": "Book event coverage",
-  "galleryBtnText": "Selected works",
   "showreelTitle": "SIK-GROUP // Events & Action Showreel",
-  "showreelSpec": "4K MULTI-CAM • FPV & GROUND",
   "showreelVideo": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
   "galleryTitle": "Selected Works",
   "filterAllText": "All",
@@ -53,25 +48,5 @@
       "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
     }
   ],
-  "deliverablesTitle": "How We Operate",
-  "deliverables": [
-    {
-      "number": "01 // ON-SITE CREW",
-      "title": "Multi-Camera Production",
-      "description": "Ground camera operators and certified drone pilots working in sync with your event schedule."
-    },
-    {
-      "number": "02 // SAME-DAY EDIT",
-      "title": "Live Event Cutdowns",
-      "description": "On request, we edit highlight clips on-site for immediate social media publishing."
-    },
-    {
-      "number": "03 // AFTERMOVIE",
-      "title": "Hero Recap & Sponsor Edits",
-      "description": "Full-length aftermovie paired with promo teasers to sell out your next edition."
-    }
-  ],
-  "bottomCtaTitle": "Planning a major event?",
-  "bottomCtaText": "Check our crew availability in the booking calendar.",
   "bottomCtaBtn": "Check availability"
 }
