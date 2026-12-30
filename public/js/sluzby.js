@@ -64,27 +64,17 @@
             if (el) el.textContent = val || '';
         };
 
-        setElText('srv-eyebrow', data.badge);
         setElText('srv-title', data.title);
-        setElText('srv-subtitle', data.subtitle);
-        setElText('srv-cta-primary', data.ctaText);
-        setElText('srv-cta-secondary', data.galleryBtnText || 'Prohlédnout výběr děl');
 
         // Hlavní Showreel YouTube iframe
-        setElText('srv-stage-title', data.showreelTitle);
-        setElText('srv-stage-spec', data.showreelSpec || '4K MASTER // YOUTUBE');
         const stageFrame = document.getElementById('srv-stage-frame');
         if (stageFrame) {
-            const embedSrc = buildYouTubeEmbedUrl(data.showreelVideo, false);
-            stageFrame.innerHTML = `
-                <iframe
-                    src="${embedSrc}"
-                    title="${data.showreelTitle || 'Showreel'}"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen>
-                </iframe>
-            `;
+            stageFrame.innerHTML = '';
+            if (extractYouTubeId(data.showreelVideo)) {
+                stageFrame.appendChild(createVideoBox(data.showreelVideo, data.showreelTitle || 'Showreel', data.showreelPoster));
+            } else if (data.showreelVideo) {
+                stageFrame.innerHTML = `<iframe src="${data.showreelVideo}" title="${data.showreelTitle || 'Showreel'}" loading="lazy" allowfullscreen></iframe>`;
+            }
         }
 
         // Výběr děl + dynamické filtry
@@ -96,26 +86,7 @@
         renderFilterBar();
         renderWorksGrid();
 
-        // Co dodáváme (Bento specifikace)
-        setElText('srv-specs-title', data.deliverablesTitle);
-        const specsGrid = document.getElementById('srv-specs-grid');
-        if (specsGrid) {
-            specsGrid.innerHTML = '';
-            (data.deliverables || []).forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'srv-spec-card';
-                card.innerHTML = `
-                    <span class="srv-spec-index">${item.number || ''}</span>
-                    <h3>${item.title || ''}</h3>
-                    <p>${item.description || ''}</p>
-                `;
-                specsGrid.appendChild(card);
-            });
-        }
-
-        // Spodní CTA
-        setElText('srv-bottom-title', data.bottomCtaTitle);
-        setElText('srv-bottom-text', data.bottomCtaText);
+        // Spodní tlačítko
         setElText('srv-bottom-btn', data.bottomCtaBtn);
     }
 
@@ -140,6 +111,59 @@
         });
     }
 
+    function createVideoBox(video, title = '', poster = '') {
+        const ytId = extractYouTubeId(video);
+        const playLabel = detectCurrentLanguage() === 'en' ? 'Play' : 'Přehrát';
+
+        const mediaBox = document.createElement('div');
+        mediaBox.className = 'srv-work-media';
+        mediaBox.setAttribute('role', 'button');
+        mediaBox.setAttribute('tabindex', '0');
+        mediaBox.setAttribute('aria-label', `${playLabel} ${title}`);
+        mediaBox.innerHTML = `
+            <img src="${getYouTubeThumbnail(video, poster)}" alt="${title}" loading="lazy">
+            <div class="srv-play-trigger">
+                <div class="srv-glass-play">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+            </div>
+        `;
+
+        const imgEl = mediaBox.querySelector('img');
+        if (ytId && imgEl) {
+            imgEl.addEventListener('error', () => {
+                if (!imgEl.dataset.fallbackApplied) {
+                    imgEl.dataset.fallbackApplied = '1';
+                    imgEl.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+                }
+            });
+        }
+
+        const activateIframe = () => {
+            if (mediaBox.querySelector('iframe')) return;
+            const embedSrc = buildYouTubeEmbedUrl(video, true);
+            mediaBox.innerHTML = `
+                <iframe
+                    src="${embedSrc}"
+                    title="${title || 'YouTube video'}"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            `;
+            mediaBox.style.cursor = 'default';
+        };
+
+        mediaBox.addEventListener('click', activateIframe);
+        mediaBox.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                activateIframe();
+            }
+        });
+
+        return mediaBox;
+    }
+
     function renderWorksGrid() {
         const grid = document.getElementById('srv-works-grid');
         if (!grid) return;
@@ -153,18 +177,7 @@
             const card = document.createElement('article');
             card.className = 'srv-work-card';
 
-            const ytId = extractYouTubeId(item.video);
-            const thumbUrl = getYouTubeThumbnail(item.video, item.poster);
-
             card.innerHTML = `
-                <div class="srv-work-media" role="button" tabindex="0" aria-label="Přehrát ${item.title || ''}">
-                    <img src="${thumbUrl}" alt="${item.title || ''}" loading="lazy">
-                    <div class="srv-play-trigger">
-                        <div class="srv-glass-play">
-                            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        </div>
-                    </div>
-                </div>
                 <div class="srv-work-info">
                     <div class="srv-work-meta-row">
                         <span class="srv-work-cat">${item.category || ''}</span>
@@ -175,38 +188,7 @@
                 </div>
             `;
 
-            const mediaBox = card.querySelector('.srv-work-media');
-            const imgEl = mediaBox.querySelector('img');
-            if (ytId && imgEl) {
-                imgEl.addEventListener('error', () => {
-                    if (!imgEl.dataset.fallbackApplied) {
-                        imgEl.dataset.fallbackApplied = '1';
-                        imgEl.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-                    }
-                });
-            }
-
-            const activateIframe = () => {
-                const embedSrc = buildYouTubeEmbedUrl(item.video, true);
-                mediaBox.innerHTML = `
-                    <iframe
-                        src="${embedSrc}"
-                        title="${item.title || 'YouTube video'}"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen>
-                    </iframe>
-                `;
-                mediaBox.style.cursor = 'default';
-            };
-
-            mediaBox.addEventListener('click', activateIframe, { once: true });
-            mediaBox.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    activateIframe();
-                }
-            }, { once: true });
-
+            card.prepend(createVideoBox(item.video, item.title || '', item.poster));
             grid.appendChild(card);
         });
     }
