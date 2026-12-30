@@ -1689,6 +1689,8 @@ const cmsFieldLabels = {
     "formPlaceholderPhone": "Formulář – Placeholder pro Telefon",
     "formPlaceholderProject": "Formulář – Placeholder pro Projekt",
     "formSubmitBtn": "Formulář – Text tlačítka 'Odeslat'",
+    "formGdprText": "Formulář – Věta o zpracování osobních údajů",
+    "formGdprLinkText": "Formulář – Text odkazu na GDPR",
 
     "contactPage.teamSectionTitle": "Kontakt – Nadpis týmu",
     "contactPage.faqSectionTitle": "Kontakt – Nadpis Často kladených otázek (FAQ)",
