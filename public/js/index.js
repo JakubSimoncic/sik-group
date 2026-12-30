@@ -125,6 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const submitBtn = document.getElementById('form-submit-btn');
             if (submitBtn && data.formSubmitBtn) submitBtn.textContent = data.formSubmitBtn;
 
+            const langLabel = document.getElementById('form-lang-label');
+            if (langLabel && data.formLangLabel) langLabel.textContent = data.formLangLabel;
+
             const gdprText = document.getElementById('form-gdpr-text');
             if (gdprText && data.formGdprText) gdprText.textContent = data.formGdprText;
 
@@ -627,6 +630,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const bookingForm = document.getElementById("rezervacni-formular");
     if (bookingForm) {
+        bookingForm.querySelectorAll('input[name="jazyk"]').forEach(radio => {
+            radio.defaultChecked = radio.checked = radio.value === activeLang.toUpperCase();
+        });
+
         bookingForm.querySelectorAll('input, textarea').forEach(field => {
             field.addEventListener('input', () => field.classList.remove('field-error'));
         });
@@ -709,7 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
             formPayload.append("telefon", telefon);
             formPayload.append("datum", kompletniTermin);
             formPayload.append("projekt", projekt);
-            formPayload.append("jazyk", activeLang.toUpperCase());
+            formPayload.append("jazyk", this.querySelector('input[name="jazyk"]:checked').value);
 
             fetch(makeWebhookUrl, {
                 method: "POST",
