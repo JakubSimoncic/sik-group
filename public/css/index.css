@@ -703,6 +703,30 @@
     color: #080808;
 }
 
+.form-lang {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.form-lang label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-pure);
+    cursor: pointer;
+}
+
+.booking-form .form-lang input {
+    padding: 0;
+    margin: 0;
+    accent-color: var(--accent-tech);
+    cursor: pointer;
+}
+
 .form-gdpr {
     margin-top: -10px;
     font-size: 0.75rem;
