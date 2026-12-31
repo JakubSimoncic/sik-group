@@ -536,7 +536,8 @@
   flex-direction: column;
   gap: 10px;
   flex: 0 0 84px;
-  max-height: 70vh;
+  align-self: stretch;
+  contain: size;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -1108,6 +1109,7 @@
     flex: 0 0 auto;
     flex-direction: row;
     overflow-x: auto;
+    contain: none;
   }
 
   .pdp-thumb {
