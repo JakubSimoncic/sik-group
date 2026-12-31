@@ -42,7 +42,7 @@
       "id": "1",
       "title": "SpeedIK",
       "category": "longrange",
-      "categoryLabel": "Longrange",
+      "categoryLabel": "SPECIAL",
       "tag": "Record breaking high speed drone",
       "price": 25000,
       "eurPrice": 1000,
@@ -60,7 +60,10 @@
         "GPS": "GPS Modul FLYWOO GOKU GM10 Nano V3.1"
       },
       "tagEn": "Cinematic Spec",
-      "descriptionEn": "SpeedIK je náš vlastnoručně navržený a postavený speed dron, se kterým jsme dokázali překonat světový rekord v rychlosti dronu pod 250 g.\n\nChcete létat opravdu rychle? SpeedIK je postavený pro maximální rychlost a výkon.\n\nNabízíme také SpeedIK.L, naši odlehčenou a praktičtější verzi SpeedIKu. Na rozdíl od původní verze využívá konektory, díky kterým můžete jednotlivé lety opakovat bez nutnosti pájení a výrazně jednodušeji měnit komponenty."
+      "descriptionEn": "SpeedIK je náš vlastnoručně navržený a postavený speed dron, se kterým jsme dokázali překonat světový rekord v rychlosti dronu pod 250 g.\n\nChcete létat opravdu rychle? SpeedIK je postavený pro maximální rychlost a výkon.\n\nNabízíme také SpeedIK.L, naši odlehčenou a praktičtější verzi SpeedIKu. Na rozdíl od původní verze využívá konektory, díky kterým můžete jednotlivé lety opakovat bez nutnosti pájení a výrazně jednodušeji měnit komponenty.",
+      "images": [
+        "img/1798723146638-Snimek-obrazovky-2026-12-30-135450.webp"
+      ]
     },
     {
       "id": "2",
