@@ -1255,6 +1255,140 @@ function renderProductsList() {
     });
 }
 
+// ==========================================================================
+// ZMENŠENÍ A PŘEVOD FOTEK PŘED NAHRÁNÍM
+// ==========================================================================
+const IMAGE_MAX_SIZE = 2000;
+const IMAGE_QUALITY = 0.82;
+
+async function compressImage(file) {
+    if (!/^image\/(jpeg|png|webp|bmp|avif)$/.test(file.type)) return file;
+
+    const url = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+
+        const scale = Math.min(1, IMAGE_MAX_SIZE / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const toBlob = type => new Promise(resolve => canvas.toBlob(resolve, type, IMAGE_QUALITY));
+        let blob = await toBlob('image/webp');
+        // Safari neumí ukládat WebP
+        if (blob.type !== 'image/webp') blob = await toBlob(file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png');
+
+        if (scale === 1 && blob.size >= file.size) return file;
+
+        const extension = blob.type.split('/')[1].replace('jpeg', 'jpg');
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.' + extension, { type: blob.type });
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+async function prepareUpload(file) {
+    let output = file;
+    const isImage = file.type.startsWith('image/');
+
+    try {
+        if (isImage) output = await compressImage(file);
+    } catch {
+        alert(`Fotku „${file.name}“ prohlížeč neumí zpracovat. Ulož ji jako JPG nebo PNG.`);
+        return null;
+    }
+
+    if (output !== file) {
+        log(`Fotka zmenšena: ${Math.round(file.size / 1024)} kB → ${Math.round(output.size / 1024)} kB`);
+    }
+
+    const base64Data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(output);
+    });
+
+    const fileName = (isImage ? `${Date.now()}-` : '') + safeFileName(output.name);
+    return { fileName, base64Data };
+}
+
+// ==========================================================================
+// FOTKY PRODUKTU
+// ==========================================================================
+let prodMedia = [];
+
+function renderProdMedia() {
+    const list = document.getElementById('prod-media-list');
+    list.innerHTML = '';
+
+    prodMedia.forEach((item, index) => {
+        const tile = document.createElement('div');
+        tile.className = 'prod-media-item';
+
+        const img = document.createElement('img');
+        img.src = item.preview || resolveCmsPreviewUrl(item.path);
+        img.alt = '';
+
+        const caption = document.createElement('span');
+        caption.textContent = index === 0 ? 'Hlavní' : `Fotka ${index + 1}`;
+
+        const move = step => {
+            prodMedia.splice(index, 1);
+            prodMedia.splice(index + step, 0, item);
+            renderProdMedia();
+        };
+
+        const left = createTeamButton('←', 'btn-secondary', () => move(-1));
+        left.disabled = index === 0;
+        left.title = 'Posunout dopředu';
+
+        const right = createTeamButton('→', 'btn-secondary', () => move(1));
+        right.disabled = index === prodMedia.length - 1;
+        right.title = 'Posunout dozadu';
+
+        const remove = createTeamButton('✕', 'btn-delete', () => {
+            prodMedia.splice(index, 1);
+            renderProdMedia();
+        });
+        remove.title = 'Odebrat fotku';
+
+        const actions = document.createElement('div');
+        actions.append(left, right, remove);
+
+        tile.append(img, caption, actions);
+        list.appendChild(tile);
+    });
+}
+
+document.getElementById('prod-image-file').addEventListener('change', event => {
+    [...event.target.files].forEach(file => {
+        prodMedia.push({ file, preview: URL.createObjectURL(file) });
+    });
+    event.target.value = '';
+    renderProdMedia();
+});
+
+async function uploadProdMedia() {
+    for (const item of prodMedia) {
+        if (!item.file) continue;
+
+        const prepared = await prepareUpload(item.file);
+        if (!prepared) return false;
+
+        log(`Nahrávám fotku produktu ${item.file.name}...`);
+        const uploaded = await uploadBinaryFileToGithub(`public/img/${prepared.fileName}`, prepared.base64Data, `CMS: Nahrán soubor produktu ${prepared.fileName}`);
+        if (!uploaded) return false;
+
+        item.path = `img/${prepared.fileName}`;
+        delete item.file;
+    }
+    return true;
+}
+
 const specsContainer = document.getElementById('specs-builder');
 document.getElementById('add-spec-btn').addEventListener('click', () => addSpecRow());
 
@@ -1294,9 +1428,10 @@ function editProduct(id) {
     document.getElementById('prod-desc').value = prod.description || '';
     document.getElementById('prod-desc-en').value = prod.descriptionEn || prod.description || '';
 
-    document.getElementById('prod-image-path').value = prod.image || 'img/drone.png';
-    const imgFileInput = document.getElementById('prod-image-file');
-    if (imgFileInput) imgFileInput.value = '';
+    const extraImages = (Array.isArray(prod.images) ? prod.images : [])
+        .map(entry => typeof entry === 'string' ? entry : entry?.image);
+    prodMedia = [prod.image || 'img/drone.png', ...extraImages].filter(Boolean).map(path => ({ path }));
+    renderProdMedia();
 
     specsContainer.innerHTML = '';
     if (prod.specs) {
@@ -1316,10 +1451,8 @@ function resetProductForm() {
     document.getElementById('edit-prod-id').value = '';
     document.getElementById('product-form-title').textContent = 'Přidat nový produkt';
     document.getElementById('cancel-edit-btn').style.display = 'none';
-    const imgInput = document.getElementById('prod-image-path');
-    if (imgInput) imgInput.value = '';
-    const imgFile = document.getElementById('prod-image-file');
-    if (imgFile) imgFile.value = '';
+    prodMedia = [];
+    renderProdMedia();
     specsContainer.innerHTML = '';
 }
 
@@ -1482,13 +1615,9 @@ async function collectTeam(dataFile, originalTeam, otherTeam) {
         let image = card.querySelector('.team-image').value;
         const file = card.querySelector('.team-file').files[0];
         if (file) {
-            const fileName = `${Date.now()}-${safeFileName(file.name)}`;
-            const base64Data = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = error => reject(error);
-                reader.readAsDataURL(file);
-            });
+            const prepared = await prepareUpload(file);
+            if (!prepared) return null;
+            const { fileName, base64Data } = prepared;
             const uploaded = await uploadBinaryFileToGithub(`public/img/team/${fileName}`, base64Data, `CMS: Nahrán soubor ${fileName}`);
             if (!uploaded) return null;
             image = `../img/team/${fileName}`;
@@ -1686,7 +1815,9 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
                 else if (currentVal.includes('img/logos/')) subFolder = 'img/logos/';
             }
 
-            const fileName = safeFileName(file.name);
+            const prepared = await prepareUpload(file);
+            if (!prepared) return;
+            const { fileName, base64Data } = prepared;
             const targetFilePath = 'public/' + subFolder + fileName;
 
             // Zachová prefix cesty, který daný JSON soubor používá (např. "public/", "../" nebo bez prefixu)
@@ -1697,13 +1828,6 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
                 prefix = '../';
             }
             const savedJsonPath = prefix + subFolder + fileName;
-
-            const base64Data = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result.split(',')[1]);
-                reader.onerror = error => reject(error);
-                reader.readAsDataURL(file);
-            });
 
             log(`Nahrávám soubor ${file.name} do ${targetFilePath}...`);
             const uploaded = await uploadBinaryFileToGithub(targetFilePath, base64Data, `CMS: Nahrán soubor ${fileName}`);
@@ -1754,31 +1878,13 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     const desc = document.getElementById('prod-desc').value;
     const descEn = document.getElementById('prod-desc-en').value;
     
-    const editProductObj = productsData.find(p => String(p.id) === String(editId));
-    let imagePath = editProductObj ? (editProductObj.image || 'img/drone.png') : 'img/drone.png';
-    
-    const imgFile = document.getElementById('prod-image-file');
-    if (imgFile && imgFile.files && imgFile.files[0]) {
-        const file = imgFile.files[0];
-        const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
-        const folder = isVideo ? 'public/video/' : 'public/img/';
-        const subFolder = isVideo ? 'video/' : 'img/';
-        
-        const fileName = safeFileName(file.name);
-        const fullUploadPath = folder + fileName;
-        imagePath = subFolder + fileName;
+    const saveButton = document.getElementById('save-prod-btn');
+    saveButton.disabled = true;
+    const mediaReady = await uploadProdMedia().finally(() => { saveButton.disabled = false; });
+    if (!mediaReady) return;
 
-        const base64Data = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result.split(',')[1]);
-            reader.onerror = error => reject(error);
-            reader.readAsDataURL(file);
-        });
-
-        log(`Nahrávám nový soubor produktu ${file.name}...`);
-        const uploaded = await uploadBinaryFileToGithub(fullUploadPath, base64Data, `CMS: Nahrán soubor produktu ${fileName}`);
-        if (!uploaded) return;
-    }
+    const imagePaths = prodMedia.map(item => item.path);
+    const imagePath = imagePaths[0] || 'img/drone.png';
 
     const specs = {};
     document.querySelectorAll('.spec-item-row').forEach(row => {
@@ -1794,7 +1900,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     const langFields = itemLang === 'en'
         ? { tag: tagEn, tagEn, description: descEn, descriptionEn: descEn }
         : { tag, description: desc };
-    const sharedFields = { title, price, eurPrice, category, image: imagePath };
+    const sharedFields = { title, price, eurPrice, category, image: imagePath, images: imagePaths.slice(1) };
 
     let savedProduct;
     if (editId) {
