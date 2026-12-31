@@ -592,6 +592,15 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const markActive = index => {
             Array.from(thumbs.children).forEach((thumb, i) => thumb.classList.toggle('active', i === index));
+
+            const active = thumbs.children[index];
+            if (!active) return;
+            const item = active.getBoundingClientRect();
+            const box = thumbs.getBoundingClientRect();
+            thumbs.scrollBy(
+                Math.min(0, item.left - box.left) + Math.max(0, item.right - box.right),
+                Math.min(0, item.top - box.top) + Math.max(0, item.bottom - box.bottom)
+            );
         };
 
         items.forEach((item, index) => {
