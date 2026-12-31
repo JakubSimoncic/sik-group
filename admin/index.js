@@ -19,6 +19,7 @@ let currentLoadedPageData = {};
 let currentActiveItem = null;
 let cmsAccessStore = { owner: null, users: [] };
 let isCurrentUserOwner = false;
+let teamEditorFile = null;
 let cmsInitialized = false;
 
 // ==========================================================================
@@ -1177,6 +1178,8 @@ async function openSection(id) {
 
         const dynamicFields = document.getElementById('page-dynamic-fields');
         dynamicFields.innerHTML = '<p style="color: var(--text-muted);">Načítám data...</p>';
+        dynamicFields.dataset.dataFile = '';
+        teamEditorFile = null;
 
         try {
             log(`Načítám data stránky z: ${targetUrl}`);
@@ -1185,7 +1188,13 @@ async function openSection(id) {
             dynamicFields.innerHTML = '';
             dynamicFields.dataset.dataFile = dataFile;
 
-            renderFlatFields(currentLoadedPageData, '', dynamicFields);
+            for (const key of Object.keys(currentLoadedPageData)) {
+                if (key === 'team' && Array.isArray(currentLoadedPageData.team)) {
+                    await renderTeamEditor(dataFile, currentLoadedPageData.team, dynamicFields);
+                } else {
+                    renderFlatFields({ [key]: currentLoadedPageData[key] }, '', dynamicFields);
+                }
+            }
 
             switchView('view-page-editor');
         } catch (err) {
@@ -1315,6 +1324,197 @@ function resetProductForm() {
 }
 
 document.getElementById('cancel-edit-btn').addEventListener('click', resetProductForm);
+
+// ==========================================================================
+// SPRÁVA ČLENŮ TÝMU A ŠTÍTKŮ (CZ + EN)
+// ==========================================================================
+function createTeamField(labelText, className, value, multiline = false) {
+    const group = document.createElement('div');
+    group.className = 'field-group';
+
+    const label = document.createElement('label');
+    label.textContent = labelText;
+
+    const input = document.createElement(multiline ? 'textarea' : 'input');
+    if (multiline) input.rows = 4;
+    else input.type = 'text';
+    input.className = className;
+    input.value = value || '';
+
+    group.append(label, input);
+    return group;
+}
+
+function createTeamButton(text, className, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.textContent = text;
+    button.addEventListener('click', onClick);
+    return button;
+}
+
+function createTagRow(cz = '', en = '') {
+    const row = document.createElement('div');
+    row.className = 'team-tag-row';
+
+    const czInput = document.createElement('input');
+    czInput.type = 'text';
+    czInput.className = 'team-tag-cz';
+    czInput.placeholder = 'Štítek česky';
+    czInput.value = cz;
+
+    const enInput = document.createElement('input');
+    enInput.type = 'text';
+    enInput.className = 'team-tag-en';
+    enInput.placeholder = 'Štítek anglicky';
+    enInput.value = en;
+
+    row.append(czInput, enInput, createTeamButton('✕', 'btn-delete', () => row.remove()));
+    return row;
+}
+
+function createTeamCard(member, otherMember, originalIndex, isEn) {
+    const card = document.createElement('div');
+    card.className = 'team-card';
+    card.dataset.index = originalIndex;
+
+    const imageGroup = createTeamField('Fotka', 'team-image', member.image);
+    const imageInput = imageGroup.querySelector('input');
+    imageInput.readOnly = true;
+
+    const preview = document.createElement('img');
+    preview.className = 'team-preview';
+    preview.alt = '';
+    preview.hidden = !member.image;
+    if (member.image) preview.src = resolveCmsPreviewUrl(member.image);
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.className = 'team-file';
+    fileInput.addEventListener('change', () => {
+        if (!fileInput.files[0]) return;
+        preview.src = URL.createObjectURL(fileInput.files[0]);
+        preview.hidden = false;
+    });
+    imageGroup.append(preview, fileInput);
+
+    const tags = document.createElement('div');
+    tags.className = 'team-tags';
+
+    const czTags = (isEn ? otherMember.tags : member.tags) || [];
+    const enTags = (isEn ? member.tags : otherMember.tags) || [];
+    for (let i = 0; i < Math.max(czTags.length, enTags.length); i++) {
+        if (czTags[i] || enTags[i]) tags.appendChild(createTagRow(czTags[i], enTags[i]));
+    }
+
+    const tagsLabel = document.createElement('label');
+    tagsLabel.textContent = 'Štítky (CZ / EN)';
+
+    card.append(
+        createTeamField('Jméno', 'team-name', member.name),
+        createTeamField('Pozice / Role', 'team-role-input', member.role),
+        createTeamField('Popis / Bio', 'team-bio-input', member.bio, true),
+        imageGroup,
+        tagsLabel,
+        tags,
+        createTeamButton('+ Přidat štítek', 'btn-secondary', () => tags.appendChild(createTagRow())),
+        createTeamButton('Odebrat člena', 'btn-delete team-remove', () => {
+            const name = card.querySelector('.team-name').value.trim() || 'bez jména';
+            if (confirm(`Odebrat člena týmu „${name}“ (CZ i EN)? Projeví se po uložení.`)) card.remove();
+        })
+    );
+    return card;
+}
+
+async function renderTeamEditor(dataFile, team, container) {
+    const isEn = dataFile.endsWith('_en.json');
+    const otherFile = isEn ? dataFile.replace('_en.json', '.json') : dataFile.replace('.json', '_en.json');
+    const otherTeam = (await fetchRepoJson(otherFile)).team || [];
+    teamEditorFile = otherFile;
+
+    const list = document.createElement('div');
+    list.className = 'team-editor';
+    team.forEach((member, i) => list.appendChild(createTeamCard(member, otherTeam[i] || {}, i, isEn)));
+
+    const addButton = createTeamButton('+ Přidat člena týmu', 'btn-primary team-add', () => {
+        const card = createTeamCard({}, {}, '', isEn);
+        list.appendChild(card);
+        card.querySelector('.team-name').focus();
+    });
+
+    container.append(list, addButton);
+}
+
+function validateTeamEditor() {
+    for (const card of document.querySelectorAll('.team-card')) {
+        const name = card.querySelector('.team-name').value.trim();
+        const hasImage = card.querySelector('.team-image').value || card.querySelector('.team-file').files[0];
+
+        if (!name || !hasImage) {
+            alert(`Doplň jméno a fotku člena týmu${name ? ` „${name}“` : ''}.`);
+            return false;
+        }
+
+        for (const row of card.querySelectorAll('.team-tag-row')) {
+            const cz = row.querySelector('.team-tag-cz').value.trim();
+            const en = row.querySelector('.team-tag-en').value.trim();
+            if (Boolean(cz) !== Boolean(en)) {
+                alert(`U člena „${name}“ doplň štítek „${cz || en}“ v obou jazycích.`);
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+async function collectTeam(dataFile, originalTeam, otherTeam) {
+    const isEn = dataFile.endsWith('_en.json');
+    const own = [];
+    const other = [];
+
+    for (const card of document.querySelectorAll('.team-card')) {
+        const index = card.dataset.index === '' ? null : Number(card.dataset.index);
+        const original = index === null ? {} : originalTeam[index];
+        const otherOriginal = index === null ? null : otherTeam[index];
+
+        let image = card.querySelector('.team-image').value;
+        const file = card.querySelector('.team-file').files[0];
+        if (file) {
+            const fileName = `${Date.now()}-${safeFileName(file.name)}`;
+            const base64Data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = error => reject(error);
+                reader.readAsDataURL(file);
+            });
+            const uploaded = await uploadBinaryFileToGithub(`public/img/team/${fileName}`, base64Data, `CMS: Nahrán soubor ${fileName}`);
+            if (!uploaded) return null;
+            image = `../img/team/${fileName}`;
+        }
+
+        const rows = [...card.querySelectorAll('.team-tag-row')];
+        const czTags = rows.map(row => row.querySelector('.team-tag-cz').value.trim()).filter(Boolean);
+        const enTags = rows.map(row => row.querySelector('.team-tag-en').value.trim()).filter(Boolean);
+
+        const member = {
+            ...original,
+            name: card.querySelector('.team-name').value.trim(),
+            role: card.querySelector('.team-role-input').value,
+            image,
+            bio: card.querySelector('.team-bio-input').value,
+            tags: isEn ? enTags : czTags
+        };
+        const otherMember = { ...(otherOriginal || member), image, tags: isEn ? czTags : enTags };
+        if (member.name !== original.name) otherMember.name = member.name;
+
+        own.push(member);
+        other.push(otherMember);
+    }
+
+    return { own, other };
+}
 
 async function commitFileToGithub(filePath, contentObject, commitMessage) {
     const { owner, repo, branch } = GITHUB_CONFIG;
@@ -1461,6 +1661,8 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
     const dataFile = dynamicFields.dataset.dataFile; 
     if (!dataFile) return;
 
+    if (teamEditorFile && !validateTeamEditor()) return;
+
     let updatedData = JSON.parse(JSON.stringify(currentLoadedPageData));
 
     document.querySelectorAll('.page-field-input').forEach(input => {
@@ -1511,8 +1713,32 @@ document.getElementById('page-form').addEventListener('submit', async (e) => {
     }
 
     const pageTitle = document.getElementById('page-title').value;
+
+    let otherData = null;
+    if (teamEditorFile) {
+        try {
+            otherData = await fetchRepoJson(teamEditorFile);
+        } catch (err) {
+            log('Chyba při načítání druhé jazykové verze: ' + err.message, 'error');
+            return;
+        }
+        const teams = await collectTeam(dataFile, updatedData.team, otherData.team || []);
+        if (!teams) return;
+        updatedData.team = teams.own;
+        otherData.team = teams.other;
+    }
+
     const saved = await commitFileToGithub(dataFile, updatedData, `CMS: Aktualizován obsah ${dataFile} (${pageTitle})`);
-    if (saved) showDashboard();
+    if (!saved) return;
+
+    if (otherData) {
+        const savedOther = await commitFileToGithub(teamEditorFile, otherData, `CMS: Synchronizace týmu ${teamEditorFile}`);
+        if (!savedOther) {
+            alert('Druhá jazyková verze se neuložila. Klikni na Uložit ještě jednou.');
+            return;
+        }
+    }
+    showDashboard();
 });
 
 document.getElementById('product-form').addEventListener('submit', async (e) => {
