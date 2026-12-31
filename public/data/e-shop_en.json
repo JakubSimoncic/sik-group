@@ -42,12 +42,12 @@
       "id": "1",
       "title": "SpeedIK",
       "category": "longrange",
-      "categoryLabel": "Longrange",
+      "categoryLabel": "SPECIAL",
       "tag": "Record breaking high speed drone",
       "price": 25000,
       "eurPrice": 1000,
       "stock": "in stock",
-      "image": "../img/drone.png",
+      "image": "public/img/a.png",
       "description": "SpeedIK is our custom-designed and built speed drone with which we managed to break the world speed record for a drone under 250 g.\n\nWant to fly really fast? SpeedIK is built for maximum speed and performance.\n\nWe also offer SpeedIK.L, our lightweight and more practical version of the SpeedIK. Unlike the original version, it uses connectors that allow you to repeat flights without the need for soldering and make component changes much easier.\n\nIn the box:\n1x Drone\n2x SIK LBS\n4x CCW propellers\n4x CW propellers",
       "specs": {
         "Frame": "SIK SPEED",
@@ -60,7 +60,10 @@
         "GPS": "GPS Module FLYWOO GOKU GM10 Nano V3.1"
       },
       "tagEn": "Cinematic Spec",
-      "descriptionEn": "SpeedIK is our custom-designed and built speed drone with which we managed to break the world speed record for a drone under 250 g.\n\nWant to fly really fast? SpeedIK is built for maximum speed and performance.\n\nWe also offer SpeedIK.L, our lightweight and more practical version of the SpeedIK. Unlike the original version, it uses connectors that allow you to repeat flights without the need for soldering and make component changes much easier."
+      "descriptionEn": "SpeedIK is our custom-designed and built speed drone with which we managed to break the world speed record for a drone under 250 g.\n\nWant to fly really fast? SpeedIK is built for maximum speed and performance.\n\nWe also offer SpeedIK.L, our lightweight and more practical version of the SpeedIK. Unlike the original version, it uses connectors that allow you to repeat flights without the need for soldering and make component changes much easier.",
+      "images": [
+        "img/1798723146638-Snimek-obrazovky-2026-12-30-135450.webp"
+      ]
     },
     {
       "id": "2",
