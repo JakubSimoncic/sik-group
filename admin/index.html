@@ -215,15 +215,10 @@
                     </div>
                 </div>
 
-                <div class="form-grid-2">
-                    <div class="field-group">
-                        <label>Nahrát nový obrázek / video</label>
-                        <input type="file" id="prod-image-file" accept="image/*,video/*" style="color: inherit; margin-top: 5px;">
-                    </div>
-                    <div class="field-group">
-                        <label>Aktuální cesta k souboru</label>
-                        <input type="text" id="prod-image-path" placeholder="img/drone.png" readonly style="opacity: 0.7;">
-                    </div>
+                <div class="field-group">
+                    <label>Fotky produktu (první je hlavní)</label>
+                    <div class="prod-media-list" id="prod-media-list"></div>
+                    <input type="file" id="prod-image-file" accept="image/*" multiple style="color: inherit; margin-top: 5px;">
                 </div>
 
                 <div class="form-grid-2">
