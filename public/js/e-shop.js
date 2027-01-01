@@ -254,6 +254,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById('modal-btn-text').textContent = shopData.modalButtonText;
                 }
 
+                if (shopData.modalOrderText && document.getElementById('modal-order-text')) {
+                    document.getElementById('modal-order-text').textContent = shopData.modalOrderText;
+                }
+
                 productsData = shopData.products || [];
                 initShop();
 
@@ -666,6 +670,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeLang = getActiveLang();
         const cleanPrice = parseSafeNumber(product.price, 0);
         const cleanEurPrice = parseSafeNumber(product.eurPrice, Math.round(cleanPrice / 25));
+
+        const orderButton = document.getElementById('modal-order-btn');
+        if (orderButton) orderButton.href = `objednavka.html?product=${encodeURIComponent(product.id)}`;
 
         const mainPriceToUse = getProductActivePrice(product, activeLang);
         const secondaryPriceToUse = activeLang === 'en' ? cleanPrice : cleanEurPrice;
