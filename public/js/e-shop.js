@@ -250,9 +250,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (shopData.modalSpecsHeading && document.getElementById('modal-specs-heading')) {
                     document.getElementById('modal-specs-heading').textContent = shopData.modalSpecsHeading;
                 }
-                if (shopData.modalButtonText && document.getElementById('modal-btn-text')) {
-                    document.getElementById('modal-btn-text').textContent = shopData.modalButtonText;
-                }
 
                 if (shopData.modalOrderText && document.getElementById('modal-order-text')) {
                     document.getElementById('modal-order-text').textContent = shopData.modalOrderText;
