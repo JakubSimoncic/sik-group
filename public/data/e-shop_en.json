@@ -36,8 +36,7 @@
   "stockInStockText": "In stock",
   "modalDescHeading": "Description",
   "modalSpecsHeading": "Technical specifications //",
-  "modalOrderText": "Order now",
-  "modalButtonText": "Inquire about custom build",
+  "modalOrderText": "Order without obligation",
   "products": [
     {
       "id": "1",
