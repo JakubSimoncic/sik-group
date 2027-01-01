@@ -36,8 +36,7 @@
   "stockInStockText": "K mání",
   "modalDescHeading": "Popis",
   "modalSpecsHeading": "Technické specifikace //",
-  "modalOrderText": "Objednat",
-  "modalButtonText": "Nezávazně poptat stavbu",
+  "modalOrderText": "Nezávazně objednat",
   "products": [
     {
       "id": "1",
