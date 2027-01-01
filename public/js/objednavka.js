@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const submitButton = document.getElementById('order-submit');
     const productId = new URLSearchParams(window.location.search).get('product');
     let packetaPoint = '';
+    let pplPoint = '';
 
     async function loadJson(name) {
         const res = await fetch(`../data/${name}?t=${Date.now()}`);
@@ -39,7 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         : toNumber(product.price);
     const shippingPrice = method => {
         if (method === 'osobne') return 0;
-        const key = method === 'ppl' ? 'pricePpl' : 'priceZasilkovna';
+        const key = { zasilkovna: 'priceZasilkovna', ppl_box: 'pricePplBox', ppl: 'pricePpl' }[method];
         return toNumber(settings[lang === 'en' ? `${key}Eur` : key]);
     };
     const account = () => lang === 'en'
@@ -60,7 +61,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('order-back').href = `e-shop.html?product=${encodeURIComponent(product.id)}`;
     form.elements.jazyk.value = lang.toUpperCase();
 
-    ['zasilkovna', 'ppl', 'osobne'].forEach(method => {
+    ['zasilkovna', 'ppl_box', 'ppl', 'osobne'].forEach(method => {
         const price = shippingPrice(method);
         document.getElementById(`price-${method}`).textContent = price ? money(price) : texts.freeText;
     });
@@ -75,9 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             sub.hidden = sub.dataset.delivery !== delivery;
         });
 
-        const cashAllowed = delivery === 'osobne';
-        document.getElementById('payment-cash').hidden = !cashAllowed;
-        if (!cashAllowed) form.elements.platba.value = 'prevod';
+        if (delivery !== 'osobne') form.elements.platba.value = 'prevod';
 
         document.getElementById('sum-goods').textContent = money(goods);
         document.getElementById('sum-shipping').textContent = shippingPrice(delivery) ? money(shippingPrice(delivery)) : texts.freeText;
@@ -104,6 +103,44 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
+    // Mapa výdejních míst a boxů PPL (jen s vyplněným API klíčem)
+    if (settings.pplApiKey) {
+        const toggleMap = enabled => {
+            document.getElementById('ppl-widget').hidden = !enabled;
+            document.getElementById('ppl-manual').hidden = enabled;
+        };
+        const widget = document.createElement('ppl-access-point-widget');
+        widget.setAttribute('api-key', settings.pplApiKey);
+        widget.setAttribute('config', JSON.stringify({
+            viewMode: 'modal',
+            defaultLang: lang === 'en' ? 'en' : 'cs',
+            defaultCountry: 'CZ',
+            allowedCountries: ['CZ']
+        }));
+        widget.addEventListener('ppl-accesspointwidget-select', event => {
+            const point = event.detail;
+            if (!point) return;
+            pplPoint = point.name ? `${point.name} (${point.code})` : point.code;
+            document.getElementById('ppl-chosen').textContent = pplPoint;
+            errorBox.hidden = true;
+        });
+        widget.addEventListener('ppl-accesspointwidget-error', event => {
+            console.error(event.detail);
+            toggleMap(false);
+        });
+
+        const script = document.createElement('script');
+        script.src = 'https://www.ppl.cz/accesspointwidget/loader.js';
+        document.head.appendChild(script);
+
+        customElements.whenDefined('ppl-access-point-widget').then(() => {
+            document.body.appendChild(widget);
+            toggleMap(true);
+        });
+
+        document.getElementById('ppl-pick').addEventListener('click', () => widget.open());
+    }
+
     function showError(message, field) {
         errorBox.textContent = message;
         errorBox.hidden = false;
@@ -117,11 +154,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         const value = name => form.elements[name].value.trim();
         if (delivery === 'ppl') return value('ulice') && value('mesto') && value('psc') ? `${value('ulice')}, ${value('psc')} ${value('mesto')}` : '';
         if (delivery === 'zasilkovna') return document.getElementById('packeta-manual').hidden ? packetaPoint : value('vydejni_misto');
+        if (delivery === 'ppl_box') return document.getElementById('ppl-manual').hidden ? pplPoint : value('ppl_misto');
         return '-';
     }
 
     form.addEventListener('input', event => {
         event.target.classList.remove('field-error');
+        if (event.target.name === 'platba' && event.target.value === 'hotove') form.elements.doprava.value = 'osobne';
         errorBox.hidden = true;
         update();
     });
@@ -148,7 +187,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const mailLang = form.elements.jazyk.value;
         const mailTexts = mailLang === 'EN' ? textsEn : textsCz;
         const mailProduct = findProduct(mailLang === 'EN' ? shopEn : shopCz) || product;
-        const deliveryName = { zasilkovna: mailTexts.deliveryZasilkovna, ppl: mailTexts.deliveryPpl, osobne: mailTexts.deliveryPickup }[delivery];
+        const deliveryName = { zasilkovna: mailTexts.deliveryZasilkovna, ppl_box: mailTexts.deliveryPplBox, ppl: mailTexts.deliveryPpl, osobne: mailTexts.deliveryPickup }[delivery];
         const payment = form.elements.platba.value;
         const total = unitPrice * quantity() + shippingPrice(delivery);
 
