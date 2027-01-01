@@ -138,5 +138,39 @@
     "dataFile": "public/data/gdpr_en.json",
     "icon": "🔒",
     "lang": "en"
+  },
+  {
+    "id": "order-cz",
+    "title": "Objednávka",
+    "type": "page",
+    "file": "public/pages/objednavka.html",
+    "dataFile": "public/data/objednavka.json",
+    "icon": "🧾",
+    "lang": "cz"
+  },
+  {
+    "id": "order-settings-cz",
+    "title": "Doprava a platba (CZ i EN)",
+    "type": "page",
+    "dataFile": "public/data/order-settings.json",
+    "icon": "🚚",
+    "lang": "cz"
+  },
+  {
+    "id": "order-en",
+    "title": "Objednávka [EN]",
+    "type": "page",
+    "file": "public/pages/objednavka.html",
+    "dataFile": "public/data/objednavka_en.json",
+    "icon": "🧾",
+    "lang": "en"
+  },
+  {
+    "id": "order-settings-en",
+    "title": "Doprava a platba (CZ i EN)",
+    "type": "page",
+    "dataFile": "public/data/order-settings.json",
+    "icon": "🚚",
+    "lang": "en"
   }
 ]
