@@ -84,6 +84,15 @@
                         <label class="order-field" id="packeta-manual"><span data-text="packetaManualLabel"></span><input type="text" name="vydejni_misto"></label>
                     </div>
 
+                    <label class="order-option"><input type="radio" name="doprava" value="ppl_box"><span data-text="deliveryPplBox"></span><strong id="price-ppl_box"></strong></label>
+                    <div class="order-sub" data-delivery="ppl_box" hidden>
+                        <div id="ppl-widget" hidden>
+                            <button type="button" class="order-secondary" id="ppl-pick" data-text="pplButton"></button>
+                            <p class="order-chosen" id="ppl-chosen"></p>
+                        </div>
+                        <label class="order-field" id="ppl-manual"><span data-text="pplManualLabel"></span><input type="text" name="ppl_misto"></label>
+                    </div>
+
                     <label class="order-option"><input type="radio" name="doprava" value="ppl"><span data-text="deliveryPpl"></span><strong id="price-ppl"></strong></label>
                     <div class="order-sub" data-delivery="ppl" hidden>
                         <label class="order-field"><span data-text="streetLabel"></span><input type="text" name="ulice" autocomplete="street-address"></label>
@@ -102,7 +111,7 @@
                 <section class="order-block">
                     <h2 data-text="paymentHeading"></h2>
                     <label class="order-option"><input type="radio" name="platba" value="prevod" checked><span data-text="paymentTransfer"></span></label>
-                    <label class="order-option" id="payment-cash" hidden><input type="radio" name="platba" value="hotove"><span data-text="paymentCash"></span></label>
+                    <label class="order-option"><input type="radio" name="platba" value="hotove"><span data-text="paymentCash"></span></label>
                 </section>
 
                 <section class="order-block">
