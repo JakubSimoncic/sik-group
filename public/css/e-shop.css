@@ -524,8 +524,8 @@
 /* GALERIE: náhledy + velká fotka */
 .pdp-media-stream {
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  flex-direction: column-reverse;
+  gap: 12px;
   min-width: 0;
   position: sticky;
   top: 110px;
@@ -533,18 +533,14 @@
 
 .pdp-thumbs {
   display: flex;
-  flex-direction: column;
   gap: 10px;
-  flex: 0 0 84px;
-  align-self: stretch;
-  contain: size;
-  overflow-y: auto;
+  overflow-x: auto;
   scrollbar-width: none;
 }
 
 .pdp-thumb {
-  width: 84px;
-  height: 84px;
+  width: 72px;
+  height: 72px;
   flex-shrink: 0;
   padding: 0;
   background: #0a0a0a;
@@ -570,9 +566,9 @@
 
 .pdp-stage {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   aspect-ratio: 4 / 3;
+  max-height: max(340px, calc(100vh - 345px));
   background: #0a0a0a;
   border: 1px solid #161616;
   border-radius: 6px;
@@ -1098,27 +1094,6 @@
   .tech-grid,
   .pdp-related-grid {
     grid-template-columns: 1fr;
-  }
-
-  .pdp-media-stream {
-    flex-direction: column-reverse;
-    align-items: stretch;
-  }
-
-  .pdp-thumbs {
-    flex: 0 0 auto;
-    flex-direction: row;
-    overflow-x: auto;
-    contain: none;
-  }
-
-  .pdp-thumb {
-    width: 64px;
-    height: 64px;
-  }
-
-  .pdp-stage {
-    flex: 0 0 auto;
   }
 
   .pdp-info-sticky {
