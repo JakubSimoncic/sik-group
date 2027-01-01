@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIK-GROUP | Objednávka</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/objednavka.css">
+</head>
+<body>
+    <header>
+        <div id="nav-wrapper">
+            <nav id="main-nav" class="global-container">
+                <div class="logo">
+                    <a href="../../index.html" id="header-logo-link">
+                        <img src="../img/logo.svg" alt="SIK-GROUP" width="160" height="40" decoding="async">
+                    </a>
+                </div>
+                
+                <div class="nav-right-controls">
+                    <div class="lang-switcher" id="dynamic-lang-switcher"></div>
+                    
+                    <div class="menu-toggle" id="mobile-menu">
+                        <span class="bar b1"></span>
+                        <span class="bar b2"></span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="nav-drop-panel" id="nav-panel">
+                <div class="panel-grid">
+                    <div class="panel-main">
+                        <ul class="nav-list" id="dynamic-nav-list"></ul>
+                    </div>
+                    
+                    <div class="panel-side">
+                        <div class="side-block">
+                            <span id="label-header-email"></span>
+                            <a href="#" class="side-email" id="header-email"></a>
+                            <span id="label-header-phone"></span>
+                            <a href="#" class="side-phone" id="header-phone"></a>
+                        </div>
+                        <div class="side-block">
+                            <span id="label-header-socials"></span>
+                            <div class="side-socials" id="header-socials"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="nav-dim-overlay" id="nav-overlay"></div>
+    </header>
+
+<main class="order-wrapper">
+    <div class="order-container">
+        <a href="e-shop.html" class="order-back" id="order-back">← <span data-text="backText"></span></a>
+        <h1 class="order-title" data-text="title"></h1>
+
+        <form class="order-layout" id="order-form" novalidate hidden>
+            <div class="order-fields">
+                <section class="order-block">
+                    <h2 data-text="contactHeading"></h2>
+                    <label class="order-field"><span data-text="nameLabel"></span><input type="text" name="jmeno" autocomplete="name" required></label>
+                    <div class="order-row">
+                        <label class="order-field"><span data-text="emailLabel"></span><input type="email" name="email" autocomplete="email" required></label>
+                        <label class="order-field"><span data-text="phoneLabel"></span><input type="tel" name="telefon" autocomplete="tel" required></label>
+                    </div>
+                </section>
+
+                <section class="order-block">
+                    <h2 data-text="deliveryHeading"></h2>
+
+                    <label class="order-option"><input type="radio" name="doprava" value="zasilkovna" checked><span data-text="deliveryZasilkovna"></span><strong id="price-zasilkovna"></strong></label>
+                    <div class="order-sub" data-delivery="zasilkovna">
+                        <div id="packeta-widget" hidden>
+                            <button type="button" class="order-secondary" id="packeta-pick" data-text="packetaButton"></button>
+                            <p class="order-chosen" id="packeta-chosen"></p>
+                        </div>
+                        <label class="order-field" id="packeta-manual"><span data-text="packetaManualLabel"></span><input type="text" name="vydejni_misto"></label>
+                    </div>
+
+                    <label class="order-option"><input type="radio" name="doprava" value="ppl"><span data-text="deliveryPpl"></span><strong id="price-ppl"></strong></label>
+                    <div class="order-sub" data-delivery="ppl" hidden>
+                        <label class="order-field"><span data-text="streetLabel"></span><input type="text" name="ulice" autocomplete="street-address"></label>
+                        <div class="order-row">
+                            <label class="order-field"><span data-text="cityLabel"></span><input type="text" name="mesto" autocomplete="address-level2"></label>
+                            <label class="order-field"><span data-text="zipLabel"></span><input type="text" name="psc" autocomplete="postal-code" inputmode="numeric"></label>
+                        </div>
+                    </div>
+
+                    <label class="order-option"><input type="radio" name="doprava" value="osobne"><span data-text="deliveryPickup"></span><strong id="price-osobne"></strong></label>
+                    <div class="order-sub" data-delivery="osobne" hidden>
+                        <p data-text="pickupInfo"></p>
+                    </div>
+                </section>
+
+                <section class="order-block">
+                    <h2 data-text="paymentHeading"></h2>
+                    <label class="order-option"><input type="radio" name="platba" value="prevod" checked><span data-text="paymentTransfer"></span></label>
+                    <label class="order-option" id="payment-cash" hidden><input type="radio" name="platba" value="hotove"><span data-text="paymentCash"></span></label>
+                </section>
+
+                <section class="order-block">
+                    <label class="order-field"><span data-text="noteLabel"></span><textarea name="poznamka" rows="3" maxlength="1000"></textarea></label>
+                    <div class="order-lang">
+                        <span data-text="langLabel"></span>
+                        <label><input type="radio" name="jazyk" value="CZ"> Čeština</label>
+                        <label><input type="radio" name="jazyk" value="EN"> English</label>
+                    </div>
+                    <input type="text" name="web" class="order-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+                </section>
+            </div>
+
+            <aside class="order-summary">
+                <div class="order-product">
+                    <img id="order-image" src="../img/drone.png" alt="">
+                    <div>
+                        <p class="order-product-name" id="order-product-name"></p>
+                        <p class="order-stock" id="order-stock"></p>
+                    </div>
+                </div>
+                <label class="order-qty"><span data-text="quantityLabel"></span><input type="number" name="mnozstvi" value="1" min="1" max="10" step="1"></label>
+                <dl>
+                    <div><dt data-text="goodsLabel"></dt><dd id="sum-goods"></dd></div>
+                    <div><dt data-text="shippingLabel"></dt><dd id="sum-shipping"></dd></div>
+                    <div class="order-total"><dt data-text="totalLabel"></dt><dd id="sum-total"></dd></div>
+                </dl>
+                <p class="order-error" id="order-error" role="alert" hidden></p>
+                <button type="submit" class="order-submit" id="order-submit" data-text="submitText"></button>
+                <p class="order-gdpr"><span data-text="gdprText"></span> <a href="gdpr.html" target="_blank" rel="noopener" data-text="gdprLinkText"></a>.</p>
+            </aside>
+        </form>
+
+        <section class="order-done" id="order-done" hidden>
+            <h2 data-text="doneTitle"></h2>
+            <p data-text="doneText"></p>
+            <dl id="done-details"></dl>
+            <p id="done-note"></p>
+            <a href="e-shop.html" class="order-secondary" data-text="backText"></a>
+        </section>
+    </div>
+</main>
+
+<footer class="main-footer">
+    <div class="global-container">
+        <div class="footer-grid" id="dynamic-footer-grid"></div>
+        <div class="footer-bottom">
+            <p id="footer-copyright"></p>
+        </div>
+    </div>
+</footer>
+
+<script src="../js/script.js" defer></script>
+<script src="../js/objednavka.js" defer></script>
+
+</body>
+</html>
