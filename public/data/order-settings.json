@@ -1,11 +1,14 @@
 {
   "priceZasilkovna": 89,
   "priceZasilkovnaEur": 4,
+  "pricePplBox": 129,
+  "pricePplBoxEur": 6,
   "pricePpl": 129,
   "pricePplEur": 6,
   "bankAccount": "",
   "iban": "",
   "bic": "",
   "packetaApiKey": "",
+  "pplApiKey": "",
   "webhookUrl": ""
 }
