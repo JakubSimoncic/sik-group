@@ -666,6 +666,7 @@ function showDashboard() {
 
 function sanitizePath(dataFile, type, id, lang = 'cz') {
     let path = dataFile || '';
+    if (path.endsWith('order-settings.json')) return path;
     
     if (type === 'products' || id.includes('eshop')) {
         path = lang === 'en' ? 'public/data/e-shop_en.json' : 'public/data/e-shop.json';
@@ -1194,6 +1195,14 @@ async function openSection(id) {
                 } else {
                     renderFlatFields({ [key]: currentLoadedPageData[key] }, '', dynamicFields);
                 }
+            }
+
+            if (dataFile.endsWith('order-settings.json')) {
+                dynamicFields.querySelectorAll('.page-field-input').forEach(input => {
+                    const label = document.createElement('label');
+                    label.textContent = input.placeholder;
+                    input.before(label);
+                });
             }
 
             switchView('view-page-editor');
@@ -2003,6 +2012,62 @@ const cmsFieldLabels = {
     "captionStock": "Nadpis sekce: Dostupnost",
     "stockInStockText": "Stav skladu: Komponenty skladem",
     "modalDescHeading": "Detail produktu: Nadpis popisu",
+    "title": "Nadpis stránky",
+    "backText": "Odkaz zpět",
+    "contactHeading": "Nadpis kontaktů",
+    "nameLabel": "Pole jméno",
+    "emailLabel": "Pole e-mail",
+    "phoneLabel": "Pole telefon",
+    "deliveryHeading": "Nadpis dopravy",
+    "deliveryZasilkovna": "Název: Zásilkovna",
+    "packetaButton": "Tlačítko mapy Zásilkovny",
+    "packetaManualLabel": "Pole výdejního místa",
+    "deliveryPpl": "Název: PPL",
+    "streetLabel": "Pole ulice",
+    "cityLabel": "Pole město",
+    "zipLabel": "Pole PSČ",
+    "deliveryPickup": "Název: Osobní odběr",
+    "pickupInfo": "Informace k osobnímu odběru",
+    "freeText": "Text pro dopravu zdarma",
+    "paymentHeading": "Nadpis platby",
+    "paymentTransfer": "Název: Převod",
+    "paymentCash": "Název: Platba osobně",
+    "noteLabel": "Pole poznámka",
+    "langLabel": "Volba jazyka",
+    "quantityLabel": "Počet kusů",
+    "goodsLabel": "Souhrn: zboží",
+    "shippingLabel": "Souhrn: doprava",
+    "totalLabel": "Souhrn: celkem",
+    "inStockText": "Štítek skladem",
+    "customBuildText": "Text pro zakázkovou stavbu",
+    "submitText": "Tlačítko odeslání",
+    "sendingText": "Text během odesílání",
+    "gdprText": "Text o GDPR",
+    "gdprLinkText": "Odkaz na GDPR",
+    "errorName": "Chyba: jméno",
+    "errorEmail": "Chyba: e-mail",
+    "errorPhone": "Chyba: telefon",
+    "errorAddress": "Chyba: adresa",
+    "errorPoint": "Chyba: výdejní místo",
+    "errorSend": "Chyba: odeslání",
+    "doneTitle": "Potvrzení: nadpis",
+    "doneText": "Potvrzení: text",
+    "orderNumberLabel": "Potvrzení: číslo objednávky",
+    "accountLabel": "Potvrzení: účet",
+    "symbolLabel": "Potvrzení: variabilní symbol",
+    "doneTransferText": "Potvrzení: platba převodem",
+    "doneNoAccountText": "Potvrzení: účet zatím chybí",
+    "doneCashText": "Potvrzení: platba osobně",
+    "priceZasilkovna": "Cena Zásilkovny (Kč)",
+    "priceZasilkovnaEur": "Cena Zásilkovny (EUR)",
+    "pricePpl": "Cena PPL (Kč)",
+    "pricePplEur": "Cena PPL (EUR)",
+    "bankAccount": "Číslo účtu (číslo/kód banky)",
+    "iban": "IBAN (pro platby v EUR)",
+    "bic": "BIC / SWIFT",
+    "packetaApiKey": "API klíč Zásilkovny (zapne mapu)",
+    "webhookUrl": "Make webhook pro objednávky",
+    "modalOrderText": "Detail produktu: Tlačítko objednat",
     "modalSpecsHeading": "Detail produktu: Nadpis specifikací",
     "modalButtonText": "Detail produktu: Text tlačítka poptávky",
 
