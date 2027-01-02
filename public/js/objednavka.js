@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    const isService = product.type === 'service';
     const toNumber = value => Number(String(value ?? '').replace(/\s/g, '').replace(',', '.')) || 0;
     const currency = lang === 'en' ? 'EUR' : 'Kč';
     const money = value => `${lang === 'en' ? value.toLocaleString('en-US').replace(/,/g, ' ') : value.toLocaleString('cs-CZ')} ${currency}`;
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     imageElement.src = image.startsWith('http') ? image : `../${image}`;
     imageElement.alt = product.title;
     document.getElementById('order-product-name').textContent = product.title;
-    document.getElementById('order-stock').textContent = product.stock === 'skladem' ? texts.inStockText : texts.customBuildText;
+    document.getElementById('order-stock').textContent = ['skladem', 'in stock'].includes(product.stock) ? texts.inStockText : texts.customBuildText;
     document.getElementById('order-back').href = `e-shop.html?product=${encodeURIComponent(product.id)}`;
     form.elements.jazyk.value = lang.toUpperCase();
 
@@ -65,6 +66,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         const price = shippingPrice(method);
         document.getElementById(`price-${method}`).textContent = price ? money(price) : texts.freeText;
     });
+
+    if (isService) {
+        ['block-delivery', 'block-payment', 'order-qty', 'row-goods', 'row-shipping'].forEach(id => {
+            document.getElementById(id).hidden = true;
+        });
+        const serviceTexts = { title: 'serviceTitle', noteLabel: 'serviceNoteLabel', totalLabel: 'servicePriceLabel', submitText: 'serviceSubmitText', doneTitle: 'serviceDoneTitle', doneText: 'serviceDoneText' };
+        Object.entries(serviceTexts).forEach(([key, serviceKey]) => {
+            document.querySelectorAll(`[data-text="${key}"]`).forEach(el => {
+                el.textContent = texts[serviceKey] || '';
+            });
+        });
+        document.getElementById('order-stock').textContent = texts.serviceStockText;
+        document.title = `SIK-GROUP | ${texts.serviceTitle}`;
+    }
 
     const quantity = () => Math.min(10, Math.max(1, Math.round(toNumber(form.elements.mnozstvi.value)) || 1));
 
@@ -80,7 +95,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         document.getElementById('sum-goods').textContent = money(goods);
         document.getElementById('sum-shipping').textContent = shippingPrice(delivery) ? money(shippingPrice(delivery)) : texts.freeText;
-        document.getElementById('sum-total').textContent = money(goods + shippingPrice(delivery));
+        document.getElementById('sum-total').textContent = money(isService ? unitPrice : goods + shippingPrice(delivery));
     }
 
     // Mapa výdejních míst Zásilkovny (jen s vyplněným API klíčem)
@@ -175,7 +190,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (jmeno.value.trim().length < 2) return showError(texts.errorName, jmeno);
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) return showError(texts.errorEmail, email);
         if (telefon.value.replace(/\D/g, '').length < 9) return showError(texts.errorPhone, telefon);
-        if (!deliveryDetail(delivery)) {
+        if (isService && form.elements.poznamka.value.trim().length < 5) {
+            return showError(texts.errorDescription, form.elements.poznamka);
+        }
+        if (!isService && !deliveryDetail(delivery)) {
             return showError(delivery === 'ppl' ? texts.errorAddress : texts.errorPoint);
         }
         if (!settings.webhookUrl) return showError(texts.errorSend);
@@ -209,6 +227,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             poznamka: form.elements.poznamka.value.trim() || '-'
         });
 
+        if (isService) {
+            payload.set('mnozstvi', 1);
+            payload.set('doprava', mailTexts.serviceDelivery);
+            payload.set('doprava_detail', '-');
+            payload.set('cena_dopravy', '-');
+            payload.set('platba', mailTexts.servicePayment);
+            payload.set('ucet', '-');
+            payload.set('celkem', money(unitPrice));
+        }
+
         const originalText = submitButton.textContent;
         submitButton.textContent = texts.sendingText;
         submitButton.disabled = true;
@@ -222,8 +250,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             return showError(texts.errorSend);
         }
 
-        const rows = [[texts.orderNumberLabel, orderNumber], [texts.totalLabel, money(total)]];
-        if (payment === 'prevod' && account()) {
+        const rows = [[texts.orderNumberLabel, orderNumber]];
+        if (!isService) rows.push([texts.totalLabel, money(total)]);
+        if (!isService && payment === 'prevod' && account()) {
             rows.push([texts.accountLabel, account()], [texts.symbolLabel, orderNumber]);
         }
 
@@ -242,6 +271,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             ? texts.doneCashText
             : account() ? texts.doneTransferText : texts.doneNoAccountText;
 
+        document.getElementById('done-note').hidden = isService;
         form.hidden = true;
         document.getElementById('order-done').hidden = false;
         window.scrollTo(0, 0);
