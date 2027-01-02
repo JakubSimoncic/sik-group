@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const pdpBreadcrumb = document.getElementById('pdp-breadcrumb');
     const pdpMediaStream = document.getElementById('pdp-media-stream');
     const pdpStockPill = document.getElementById('pdp-stock-pill');
+    let orderTexts = {};
     const pdpSpecsBlock = document.getElementById('pdp-specs-block');
     const pdpRelatedSection = document.getElementById('pdp-related-section');
     const pdpRelatedTitle = document.getElementById('pdp-related-title');
@@ -251,9 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.getElementById('modal-specs-heading').textContent = shopData.modalSpecsHeading;
                 }
 
-                if (shopData.modalOrderText && document.getElementById('modal-order-text')) {
-                    document.getElementById('modal-order-text').textContent = shopData.modalOrderText;
-                }
+                orderTexts = { goods: shopData.modalOrderText, service: shopData.modalInquiryText };
 
                 productsData = shopData.products || [];
                 initShop();
@@ -670,6 +669,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const orderButton = document.getElementById('modal-order-btn');
         if (orderButton) orderButton.href = `objednavka.html?product=${encodeURIComponent(product.id)}`;
+        const isService = product.type === 'service';
+        const orderText = document.getElementById('modal-order-text');
+        if (orderText) orderText.textContent = (isService ? orderTexts.service : orderTexts.goods) || '';
 
         const mainPriceToUse = getProductActivePrice(product, activeLang);
         const secondaryPriceToUse = activeLang === 'en' ? cleanPrice : cleanEurPrice;
@@ -685,7 +687,9 @@ document.addEventListener('DOMContentLoaded', () => {
             pdpBreadcrumb.textContent = `E-SHOP / ${catLabel} / ${titleText}`;
         }
         if (pdpStockPill) {
-            pdpStockPill.textContent = activeLang === 'en' ? 'READY TO FLY' : 'K MÁNÍ';
+            pdpStockPill.textContent = isService
+                ? (activeLang === 'en' ? 'SERVICE' : 'SLUŽBA')
+                : (activeLang === 'en' ? 'READY TO FLY' : 'K MÁNÍ');
         }
 
         const mediaItems = buildProductMediaItems(product);
