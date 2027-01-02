@@ -72,7 +72,7 @@
                     </div>
                 </section>
 
-                <section class="order-block">
+                <section class="order-block" id="block-delivery">
                     <h2 data-text="deliveryHeading"></h2>
 
                     <label class="order-option"><input type="radio" name="doprava" value="zasilkovna" checked><span data-text="deliveryZasilkovna"></span><strong id="price-zasilkovna"></strong></label>
@@ -108,7 +108,7 @@
                     </div>
                 </section>
 
-                <section class="order-block">
+                <section class="order-block" id="block-payment">
                     <h2 data-text="paymentHeading"></h2>
                     <label class="order-option"><input type="radio" name="platba" value="prevod" checked><span data-text="paymentTransfer"></span></label>
                     <label class="order-option"><input type="radio" name="platba" value="hotove"><span data-text="paymentCash"></span></label>
@@ -133,10 +133,10 @@
                         <p class="order-stock" id="order-stock"></p>
                     </div>
                 </div>
-                <label class="order-qty"><span data-text="quantityLabel"></span><input type="number" name="mnozstvi" value="1" min="1" max="10" step="1"></label>
+                <label class="order-qty" id="order-qty"><span data-text="quantityLabel"></span><input type="number" name="mnozstvi" value="1" min="1" max="10" step="1"></label>
                 <dl>
-                    <div><dt data-text="goodsLabel"></dt><dd id="sum-goods"></dd></div>
-                    <div><dt data-text="shippingLabel"></dt><dd id="sum-shipping"></dd></div>
+                    <div id="row-goods"><dt data-text="goodsLabel"></dt><dd id="sum-goods"></dd></div>
+                    <div id="row-shipping"><dt data-text="shippingLabel"></dt><dd id="sum-shipping"></dd></div>
                     <div class="order-total"><dt data-text="totalLabel"></dt><dd id="sum-total"></dd></div>
                 </dl>
                 <p class="order-error" id="order-error" role="alert" hidden></p>
