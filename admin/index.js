@@ -1252,7 +1252,7 @@ function renderProductsList() {
                 ${thumbHtml}
                 <div class="item-details">
                     <h4>${p.title}</h4>
-                    <p>${escapeHtml(catDisplay)} // ${formattedPrice} Kč / ${eurPrice} EUR</p>
+                    <p>${escapeHtml(catDisplay)} // ${formattedPrice} Kč / ${eurPrice} EUR${p.type === 'service' ? ' // služba' : ''}</p>
                 </div>
             </div>
             <div class="item-actions">
@@ -1418,6 +1418,7 @@ function editProduct(id) {
 
     document.getElementById('edit-prod-id').value = prod.id;
     document.getElementById('prod-title').value = prod.title;
+    document.getElementById('prod-type').value = prod.type || 'goods';
     document.getElementById('prod-price').value = prod.price;
     document.getElementById('prod-eur-price').value = prod.eurPrice || Math.round(prod.price / 25);
 
@@ -1882,6 +1883,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     const price = parseFloat(document.getElementById('prod-price').value);
     const eurPrice = parseFloat(document.getElementById('prod-eur-price').value) || Math.round(price / 25);
     const category = document.getElementById('prod-category').value;
+    const type = document.getElementById('prod-type').value;
     const tag = document.getElementById('prod-tag').value;
     const tagEn = document.getElementById('prod-tag-en').value;
     const desc = document.getElementById('prod-desc').value;
@@ -1909,7 +1911,7 @@ document.getElementById('product-form').addEventListener('submit', async (e) => 
     const langFields = itemLang === 'en'
         ? { tag: tagEn, tagEn, description: descEn, descriptionEn: descEn }
         : { tag, description: desc };
-    const sharedFields = { title, price, eurPrice, category, image: imagePath, images: imagePaths.slice(1) };
+    const sharedFields = { title, price, eurPrice, category, type, image: imagePath, images: imagePaths.slice(1) };
 
     let savedProduct;
     if (editId) {
@@ -2044,6 +2046,16 @@ const cmsFieldLabels = {
     "inStockText": "Štítek skladem",
     "customBuildText": "Text pro zakázkovou stavbu",
     "submitText": "Tlačítko odeslání",
+    "serviceTitle": "Služba: Nadpis stránky",
+    "serviceStockText": "Služba: Text pod názvem",
+    "serviceNoteLabel": "Služba: Popisek pole s popisem",
+    "servicePriceLabel": "Služba: Popisek ceny",
+    "serviceSubmitText": "Služba: Tlačítko odeslání",
+    "serviceDoneTitle": "Služba: Poděkování - nadpis",
+    "serviceDoneText": "Služba: Poděkování - text",
+    "serviceDelivery": "Služba: Doprava v e-mailu",
+    "servicePayment": "Služba: Platba v e-mailu",
+    "errorDescription": "Služba: Chybí popis",
     "sendingText": "Text během odesílání",
     "gdprText": "Text o GDPR",
     "gdprLinkText": "Odkaz na GDPR",
@@ -2074,6 +2086,7 @@ const cmsFieldLabels = {
     "pplApiKey": "API klíč PPL widgetu (zapne mapu)",
     "webhookUrl": "Make webhook pro objednávky",
     "modalOrderText": "Detail produktu: Tlačítko objednat",
+    "modalInquiryText": "Detail služby: Tlačítko poptat",
     "modalSpecsHeading": "Detail produktu: Nadpis specifikací",
 
     "heroTitle": "Úvodní stránka – Hlavní nadpis",
